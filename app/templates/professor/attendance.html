@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}Attendance{% endblock %}
+{% block page_title %}<i class="bi bi-calendar-check-fill me-2"></i>Attendance Records{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="alert alert-info" style="background: var(--accent-dim); border-color: var(--accent);">
+            <i class="bi bi-info-circle me-2"></i>
+            Showing attendance records for your assigned subjects only.
+        </div>
+    </div>
+</div>
+
+<!-- ── Filters ──────────────────────────────────────────────────────── -->
+<div class="glass-card mb-4">
+    <div class="glass-card-header">
+        <i class="bi bi-funnel-fill me-2"></i>Filters
+    </div>
+    <div class="card-body-custom">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label-custom">Date From</label>
+                <input type="date" id="filterDateFrom" class="form-control custom-input" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label-custom">Date To</label>
+                <input type="date" id="filterDateTo" class="form-control custom-input" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label-custom">Search</label>
+                <input type="text" id="filterSearch" class="form-control custom-input" placeholder="Student name, academic number..." />
+            </div>
+        </div>
+        <div class="mt-3">
+            <button class="btn-primary-custom" onclick="applyFilters()">
+                <i class="bi bi-search me-1"></i>Apply Filters
+            </button>
+            <button class="btn-secondary-custom ms-2" onclick="clearFilters()">
+                <i class="bi bi-x-circle me-1"></i>Clear
+            </button>
+            {% if can_export_data %}
+            <button class="btn-success-custom ms-2" onclick="exportData()">
+                <i class="bi bi-download me-1"></i>Export CSV
+            </button>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- ── Attendance Table ──────────────────────────────────────────────────────── -->
+<div class="glass-card">
+    <div class="glass-card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-list-ul me-2"></i>Attendance Records</span>
+        <span class="badge badge-info">{{ records|length }} records</span>
+    </div>
+    <div class="table-responsive">
+        <table class="data-table" id="attendanceTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Student</th>
+                    <th>Academic No.</th>
+                    <th>Department</th>
+                    <th>Subject</th>
+                    <th>Session Type</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in records %}
+                <tr>
+                    <td>{{ r.id }}</td>
+                    <td>{{ r.student.name }}</td>
+                    <td>{{ r.student.academic_number }}</td>
+                    <td><span class="dept-badge">{{ r.student.department }}</span></td>
+                    <td>{{ r.subject }}</td>
+                    <td>
+                        {% if r.session %}
+                        <span class="badge badge-{{ 'lecture' if r.session.session_type == 'Lecture' else 'section' }}">
+                            {{ r.session.session_type }}
+                        </span>
+                        {% else %}—{% endif %}
+                    </td>
+                    <td>{{ r.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">No records found</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ── Student Stats ──────────────────────────────────────────────────────── -->
+{% if student_stats %}
+<div class="glass-card mt-4">
+    <div class="glass-card-header">
+        <i class="bi bi-bar-chart-fill me-2"></i>Student Attendance Summary
+    </div>
+    <div class="card-body-custom">
+        <div class="row g-3">
+            {% for stat in student_stats %}
+            <div class="col-md-6">
+                <div class="d-flex justify-content-between align-items-center p-3" style="background: var(--bg-card); border-radius: var(--radius);">
+                    <div>
+                        <div class="fw-bold">{{ stat.student.name }}</div>
+                        <small class="text-muted">{{ stat.student.academic_number }}</small>
+                    </div>
+                    <div class="text-end">
+                        <div class="fw-bold" style="color: var(--accent);">{{ stat.count }}</div>
+                        <small class="text-muted">sessions</small>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/professor_attendance.js') }}"></script>
+{% endblock %}
+

@@ -1,0 +1,748 @@
+{% extends "base.html" %}
+{% block title %}Mail Tracker{% endblock %}
+{% block page_title %}<i class="bi bi-mailbox2 me-2"></i>Mail Tracker & Sender{% endblock %}
+
+{% block head_extra %}
+<style>
+    :root {
+        --brand: #c8f135;
+        --brand-glow: rgba(200, 241, 53, 0.3);
+        --brand-soft: rgba(200, 241, 53, 0.10);
+        --brand-dim: rgba(200, 241, 53, 0.05);
+    }
+
+    /* ── Stats Cards ─────────────────────────────────── */
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 14px;
+        padding: 1.25rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+        border-color: var(--brand);
+        box-shadow: 0 4px 20px rgba(200, 241, 53, 0.08);
+        transform: translateY(-2px);
+    }
+
+    .stat-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
+
+    .stat-icon.sent {
+        background: rgba(200, 241, 53, 0.12);
+        color: var(--brand);
+        border: 1px solid rgba(200, 241, 53, 0.25);
+    }
+
+    .stat-icon.failed {
+        background: rgba(255, 92, 92, 0.12);
+        color: #ff5c5c;
+        border: 1px solid rgba(255, 92, 92, 0.25);
+    }
+
+    .stat-icon.recent {
+        background: rgba(96, 165, 250, 0.12);
+        color: #60a5fa;
+        border: 1px solid rgba(96, 165, 250, 0.25);
+    }
+
+    .stat-icon.auto {
+        background: rgba(168, 85, 247, 0.12);
+        color: #a855f7;
+        border: 1px solid rgba(168, 85, 247, 0.25);
+    }
+
+    .stat-value {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: rgba(255, 255, 255, 0.95);
+        line-height: 1;
+    }
+
+    .stat-label {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.45);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-top: 2px;
+    }
+
+    /* ── Tab Navigation ──────────────────────────────── */
+    .tab-nav {
+        display: flex;
+        gap: 4px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 4px;
+        margin-bottom: 1.5rem;
+    }
+
+    .tab-btn {
+        flex: 1;
+        padding: 0.7rem 1rem;
+        background: transparent;
+        border: none;
+        border-radius: 10px;
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .tab-btn:hover {
+        color: rgba(255, 255, 255, 0.8);
+        background: rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-btn.active {
+        background: linear-gradient(135deg, rgba(200, 241, 53, 0.15) 0%, rgba(200, 241, 53, 0.08) 100%);
+        color: var(--brand);
+        border: 1px solid rgba(200, 241, 53, 0.3);
+    }
+
+    .tab-panel {
+        display: none;
+    }
+
+    .tab-panel.active {
+        display: block;
+        animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* ── Email Log Table ─────────────────────────────── */
+    .log-table {
+        width: 100%;
+        font-size: 0.82rem;
+        border-collapse: collapse;
+    }
+
+    .log-table th {
+        padding: 0.7rem 1rem;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--brand);
+        border-bottom: 2px solid rgba(200, 241, 53, 0.2);
+        background: rgba(255, 255, 255, 0.02);
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .log-table td {
+        padding: 0.65rem 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        color: rgba(255, 255, 255, 0.8);
+        vertical-align: middle;
+    }
+
+    .log-table tbody tr {
+        transition: all 0.2s ease;
+    }
+
+    .log-table tbody tr:hover {
+        background: rgba(200, 241, 53, 0.04);
+    }
+
+    .badge-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 10px;
+        border-radius: 10px;
+        font-size: 0.68rem;
+        font-weight: 700;
+        border: 1px solid;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    .badge-sent {
+        background: rgba(76, 222, 128, 0.12);
+        border-color: rgba(76, 222, 128, 0.3);
+        color: #4ade80;
+    }
+
+    .badge-failed {
+        background: rgba(255, 92, 92, 0.12);
+        border-color: rgba(255, 92, 92, 0.3);
+        color: #ff5c5c;
+    }
+
+    .badge-template {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 9px;
+        border-radius: 8px;
+        font-size: 0.68rem;
+        font-weight: 600;
+        background: rgba(200, 241, 53, 0.1);
+        border: 1px solid rgba(200, 241, 53, 0.2);
+        color: var(--brand);
+    }
+
+    .error-tooltip {
+        cursor: help;
+        color: #ff5c5c;
+        font-size: 0.95rem;
+    }
+
+    .email-address {
+        font-family: 'SF Mono', 'Cascadia Code', monospace;
+        font-size: 0.78rem;
+        color: rgba(200, 241, 53, 0.85);
+    }
+
+    /* ── Search bar ──────────────────────────────────── */
+    .search-bar {
+        position: relative;
+        max-width: 280px;
+    }
+
+    .search-bar i {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: rgba(255, 255, 255, 0.4);
+        font-size: 0.9rem;
+    }
+
+    .search-bar input {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 0.6rem 1rem 0.6rem 36px;
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 0.82rem;
+        width: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .search-bar input:focus {
+        outline: none;
+        border-color: var(--brand);
+        box-shadow: 0 0 0 3px rgba(200, 241, 53, 0.12);
+    }
+
+    .search-bar input::placeholder {
+        color: rgba(255, 255, 255, 0.35);
+    }
+
+    /* ── Compose Form ────────────────────────────────── */
+    .compose-section {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        padding: 1.5rem;
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+    }
+
+    .compose-section:hover {
+        border-color: rgba(200, 241, 53, 0.3);
+        box-shadow: 0 8px 24px rgba(200, 241, 53, 0.06);
+    }
+
+    .compose-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--brand);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .compose-input {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.03) 100%);
+        border: 1.5px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 0.7rem 1rem;
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 0.85rem;
+        font-weight: 500;
+        width: 100%;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .compose-input:focus {
+        outline: none;
+        border-color: var(--brand);
+        background: rgba(255, 255, 255, 0.08);
+        box-shadow: 0 0 0 3px rgba(200, 241, 53, 0.15);
+    }
+
+    .compose-input::placeholder {
+        color: rgba(255, 255, 255, 0.35);
+    }
+
+    textarea.compose-input {
+        min-height: 160px;
+        resize: vertical;
+        font-family: 'SF Mono', 'Cascadia Code', 'Fira Code', monospace;
+        font-size: 0.8rem;
+        line-height: 1.6;
+    }
+
+    .btn-send {
+        background: linear-gradient(135deg, var(--brand-soft) 0%, rgba(200, 241, 53, 0.15) 100%);
+        border: 1.5px solid var(--brand);
+        border-radius: 10px;
+        padding: 0.75rem 2rem;
+        color: var(--brand);
+        font-size: 0.85rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-send:hover:not(:disabled) {
+        background: linear-gradient(135deg, var(--brand) 0%, rgba(200, 241, 53, 0.9) 100%);
+        color: #000;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(200, 241, 53, 0.4);
+    }
+
+    .btn-send:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .btn-send.loading {
+        color: transparent !important;
+        position: relative;
+    }
+
+    .btn-send.loading::after {
+        content: '';
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        top: 50%;
+        left: 50%;
+        margin: -9px 0 0 -9px;
+        border: 2px solid var(--brand);
+        border-radius: 50%;
+        border-top-color: transparent;
+        animation: spin 0.6s linear infinite;
+    }
+
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    /* ── Info Cards ───────────────────────────────────── */
+    .info-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 1.15rem 1.25rem;
+        margin-bottom: 0.75rem;
+        transition: all 0.2s ease;
+    }
+
+    .info-card:hover {
+        background: rgba(200, 241, 53, 0.04);
+        border-color: rgba(200, 241, 53, 0.15);
+    }
+
+    .info-card .info-title {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: rgba(255, 255, 255, 0.9);
+        margin-bottom: 0.4rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .info-card .info-desc {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.5);
+        line-height: 1.5;
+    }
+
+    .info-card .info-trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: 6px;
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-size: 0.68rem;
+        font-weight: 600;
+        background: rgba(168, 85, 247, 0.1);
+        border: 1px solid rgba(168, 85, 247, 0.2);
+        color: #a855f7;
+    }
+
+    /* ── Empty state ──────────────────────────────────── */
+    .empty-state {
+        padding: 3rem;
+        text-align: center;
+        color: rgba(255, 255, 255, 0.4);
+    }
+
+    .empty-state i {
+        font-size: 2.5rem;
+        display: block;
+        margin-bottom: 1rem;
+        opacity: 0.4;
+    }
+
+    /* ── Responsive ───────────────────────────────────── */
+    @media (max-width: 768px) {
+        .stats-row {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .tab-btn span.tab-label {
+            display: none;
+        }
+    }
+
+    /* ── Scrollbar ────────────────────────────────────── */
+    .log-scroll::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .log-scroll::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .log-scroll::-webkit-scrollbar-thumb {
+        background: rgba(200, 241, 53, 0.25);
+        border-radius: 2px;
+    }
+
+    .log-scroll::-webkit-scrollbar-thumb:hover {
+        background: rgba(200, 241, 53, 0.4);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── Stats Bar ──────────────────────────────────────── -->
+<div class="stats-row">
+    <div class="stat-card">
+        <div class="stat-icon sent"><i class="bi bi-send-check"></i></div>
+        <div>
+            <div class="stat-value">{{ total_sent }}</div>
+            <div class="stat-label">Emails Sent</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon failed"><i class="bi bi-exclamation-triangle"></i></div>
+        <div>
+            <div class="stat-value">{{ total_failed }}</div>
+            <div class="stat-label">Failed</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon recent"><i class="bi bi-clock-history"></i></div>
+        <div>
+            <div class="stat-value" style="font-size: 0.82rem;">{{ last_sent or 'Never' }}</div>
+            <div class="stat-label">Last Sent</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon auto"><i class="bi bi-gear-wide-connected"></i></div>
+        <div>
+            <div class="stat-value">{{ smtp_status }}</div>
+            <div class="stat-label">SMTP Status</div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Tab Navigation ────────────────────────────────── -->
+<div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('logs', this)">
+        <i class="bi bi-list-ul"></i>
+        <span class="tab-label">Email Log</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('compose', this)">
+        <i class="bi bi-pencil-square"></i>
+        <span class="tab-label">Compose</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('scheduled', this)">
+        <i class="bi bi-calendar-event"></i>
+        <span class="tab-label">Scheduled Info</span>
+    </button>
+</div>
+
+<!-- ═══════════════ TAB 1: Email Log ═══════════════ -->
+<div class="tab-panel active" id="tab-logs">
+    <div class="glass-card">
+        <div class="glass-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>
+                <i class="bi bi-table me-2"></i>Email History
+                <span class="badge-template ms-2">{{ logs|length }} records</span>
+            </span>
+            <div class="search-bar">
+                <i class="bi bi-search"></i>
+                <input type="text" id="logSearch" placeholder="Search emails…" oninput="filterLogs()" />
+            </div>
+        </div>
+        {% if logs %}
+        <div class="table-responsive log-scroll" style="max-height: 520px; overflow-y: auto;">
+            <table class="log-table" id="logTable">
+                <thead style="position: sticky; top: 0; z-index: 5;">
+                    <tr>
+                        <th>#</th>
+                        <th>To</th>
+                        <th>Subject</th>
+                        <th>Template</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Error</th>
+                    </tr>
+                </thead>
+                <tbody id="logBody">
+                    {% for log in logs %}
+                    <tr data-search="{{ (log.to_address ~ ' ' ~ log.subject ~ ' ' ~ log.template)|lower }}">
+                        <td style="color: rgba(255,255,255,0.4);">{{ log.id }}</td>
+                        <td><span class="email-address">{{ log.to_address }}</span></td>
+                        <td style="max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"
+                            title="{{ log.subject }}">{{ log.subject }}</td>
+                        <td><span class="badge-template">{{ log.template }}</span></td>
+                        <td>
+                            {% if log.status == 'sent' %}
+                            <span class="badge-status badge-sent">
+                                <i class="bi bi-check-circle-fill" style="font-size: 0.6rem;"></i> Sent
+                            </span>
+                            {% else %}
+                            <span class="badge-status badge-failed">
+                                <i class="bi bi-x-circle-fill" style="font-size: 0.6rem;"></i> Failed
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td style="white-space: nowrap; color: rgba(255,255,255,0.5); font-size: 0.75rem;">
+                            {{ log.created_at.strftime('%b %d, %Y — %H:%M') }}
+                        </td>
+                        <td>
+                            {% if log.error %}
+                            <span class="error-tooltip" title="{{ log.error }}">
+                                <i class="bi bi-info-circle-fill"></i>
+                            </span>
+                            {% else %}
+                            <span style="color: rgba(255,255,255,0.2);">—</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-envelope-open"></i>
+            <p>No emails have been sent yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- ═══════════════ TAB 2: Compose ═══════════════ -->
+<div class="tab-panel" id="tab-compose">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="compose-section">
+                <div class="glass-card-header mb-3">
+                    <i class="bi bi-pencil-square me-2"></i>Compose Email
+                </div>
+                <form id="composeForm">
+                    <div class="mb-3">
+                        <label class="compose-label">
+                            <i class="bi bi-person-fill"></i>Recipient Email
+                        </label>
+                        <input type="email" id="composeTo" class="compose-input" placeholder="recipient@example.com"
+                            required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="compose-label">
+                            <i class="bi bi-tag-fill"></i>Subject
+                        </label>
+                        <input type="text" id="composeSubject" class="compose-input" placeholder="[NEXERA] Email Subject"
+                            required />
+                    </div>
+                    <div class="mb-4">
+                        <label class="compose-label">
+                            <i class="bi bi-code-slash"></i>Body (HTML supported)
+                        </label>
+                        <textarea id="composeBody" class="compose-input"
+                            placeholder="Dear recipient,&#10;&#10;Your email content here...&#10;&#10;Best regards,&#10;NEXERA Academic Monitoring System"
+                            required></textarea>
+                        <div
+                            style="margin-top: 0.4rem; font-size: 0.72rem; color: rgba(255,255,255,0.4); display: flex; align-items: center; gap: 4px;">
+                            <i class="bi bi-info-circle"></i>
+                            You can use HTML tags for formatting. Plain text is also fine.
+                        </div>
+                    </div>
+                    <div class="d-flex gap-3 align-items-center">
+                        <button type="submit" class="btn-send" id="sendBtn">
+                            <i class="bi bi-send"></i>
+                            <span>Send Email</span>
+                        </button>
+                        <div id="sendStatus" style="font-size: 0.8rem;"></div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="compose-section" style="background: rgba(255,255,255,0.02);">
+                <div class="glass-card-header mb-3" style="font-size: 0.82rem;">
+                    <i class="bi bi-lightning-charge me-2" style="color: #a855f7;"></i>Quick Templates
+                </div>
+                <div class="d-flex flex-column gap-2">
+                    <button class="info-card" style="cursor: pointer; text-align: left; width: 100%;"
+                        onclick="loadTemplate('announcement')">
+                        <div class="info-title" style="margin-bottom:0;">
+                            <i class="bi bi-megaphone" style="color: var(--brand);"></i>
+                            Announcement
+                        </div>
+                        <div class="info-desc">General announcement to students or professors</div>
+                    </button>
+                    <button class="info-card" style="cursor: pointer; text-align: left; width: 100%;"
+                        onclick="loadTemplate('reminder')">
+                        <div class="info-title" style="margin-bottom:0;">
+                            <i class="bi bi-bell" style="color: #60a5fa;"></i>
+                            Attendance Reminder
+                        </div>
+                        <div class="info-desc">Remind about upcoming session or low attendance</div>
+                    </button>
+                    <button class="info-card" style="cursor: pointer; text-align: left; width: 100%;"
+                        onclick="loadTemplate('welcome')">
+                        <div class="info-title" style="margin-bottom:0;">
+                            <i class="bi bi-hand-thumbs-up" style="color: #4ade80;"></i>
+                            Welcome
+                        </div>
+                        <div class="info-desc">Welcome a new user to the NEXERA platform</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════ TAB 3: Scheduled Info ═══════════════ -->
+<div class="tab-panel" id="tab-scheduled">
+    <div class="glass-card">
+        <div class="glass-card-header mb-3">
+            <i class="bi bi-calendar-event me-2"></i>Automated Email Schedule
+        </div>
+        <p style="font-size: 0.8rem; color: rgba(255,255,255,0.5); margin-bottom: 1.25rem;">
+            The following emails are sent automatically by the NEXERA system based on triggers and schedules.
+        </p>
+
+        <div class="info-card">
+            <div class="info-title">
+                <i class="bi bi-exclamation-triangle-fill" style="color: #ff5c5c;"></i>
+                High-Risk Attendance Alert
+            </div>
+            <div class="info-desc">
+                Sent automatically when a student's attendance drops below 60% or they have 3+ consecutive absences.
+                Alerts are sent to both the <strong>student</strong> and their assigned <strong>professor</strong>
+                (if emails are configured).
+            </div>
+            <div class="info-trigger">
+                <i class="bi bi-lightning-charge-fill"></i> Triggered on each attendance scan
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="info-title">
+                <i class="bi bi-file-earmark-bar-graph" style="color: #60a5fa;"></i>
+                Weekly Professor Report
+            </div>
+            <div class="info-desc">
+                Each professor receives a CSV report with attendance stats (presents, absences, percentages, risk
+                levels)
+                for all students in their assigned subjects.
+            </div>
+            <div class="info-trigger">
+                <i class="bi bi-calendar-week"></i> Scheduled weekly via <code>send_current_students_report.py</code>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="info-title">
+                <i class="bi bi-person-lines-fill" style="color: #4ade80;"></i>
+                Weekly Student Summary
+            </div>
+            <div class="info-desc">
+                Each student with an email receives a summary table of their attendance performance
+                across all enrolled subjects, including risk level indicators.
+            </div>
+            <div class="info-trigger">
+                <i class="bi bi-calendar-week"></i> Scheduled weekly via <code>reports.py</code>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <div class="info-title">
+                <i class="bi bi-person-plus-fill" style="color: var(--brand);"></i>
+                Welcome Email
+            </div>
+            <div class="info-desc">
+                Sent to a student when their account is created by an admin, welcoming them to the NEXERA platform.
+            </div>
+            <div class="info-trigger">
+                <i class="bi bi-lightning-charge-fill"></i> Triggered on student registration (if email provided)
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/mail_tracker.js') }}"></script>
+{% endblock %}

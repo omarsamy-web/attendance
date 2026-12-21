@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Attendance{% endblock %}
+{% block page_title %}<i class="bi bi-calendar-check-fill me-2"></i>Attendance Records{% endblock %}
+
+{% block content %}
+
+<!-- ── Per-student percentage ─────────────────────────────────────────── -->
+<div class="glass-card mb-4">
+    <div class="glass-card-header">
+        <i class="bi bi-bar-chart-steps me-2"></i>Attendance Rate per Student
+    </div>
+    <div class="row g-3 mt-2 px-3 pb-3">
+        {% for item in student_stats %}
+        {% set pct = ((item.count / records|length * 100) | round(1)) if records else 0 %}
+        <div class="col-md-6">
+            <div class="d-flex justify-content-between mb-1">
+                <small class="fw-500">{{ item.student.name }}</small>
+                <small class="text-accent">{{ item.count }} sessions</small>
+            </div>
+            <div class="progress-bar-custom">
+                <div class="progress-fill" style="width: {{ [pct, 100]|min }}%"></div>
+            </div>
+        </div>
+        {% else %}
+        <p class="text-muted text-center py-2">No attendance data yet.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- ── Attendance log table ───────────────────────────────────────────── -->
+<div class="glass-card">
+    <div class="glass-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span><i class="bi bi-list-columns-reverse me-2"></i>Full Log ({{ records|length }} records)</span>
+        <div class="d-flex gap-2 flex-wrap">
+            <input type="text" id="attSearch" class="form-control custom-input" style="max-width:200px"
+                placeholder="🔍  Search…" oninput="filterAttendance()" />
+            <input type="date" id="attDate" class="form-control custom-input" style="max-width:160px"
+                onchange="filterAttendance()" />
+            <button class="btn-primary-custom" onclick="exportCSV()">
+                <i class="bi bi-download me-1"></i>Export CSV
+            </button>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table" id="attTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Student Name</th>
+                    <th>Academic No.</th>
+                    <th>Department</th>
+                    <th>Subject</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody id="attBody">
+                {% for r in records %}
+                <tr data-name="{{ r.student.name.lower() }}" data-subj="{{ r.subject.lower() }}"
+                    data-dept="{{ r.student.department.lower() }}" data-date="{{ r.timestamp.strftime('%Y-%m-%d') }}">
+                    <td>{{ r.id }}</td>
+                    <td>{{ r.student.name }}</td>
+                    <td>{{ r.student.academic_number }}</td>
+                    <td><span class="dept-badge">{{ r.student.department }}</span></td>
+                    <td>{{ r.subject }}</td>
+                    <td>{{ r.timestamp.strftime('%Y-%m-%d') }}</td>
+                    <td>{{ r.timestamp.strftime('%H:%M:%S') }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">No attendance records yet</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/attendance.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Dashboard{% endblock %} — NEXERA Attendance</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/nexera_icon.png') }}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    {% block head_extra %}{% endblock %}
+</head>
+
+<body>
+
+    {% if current_user.is_authenticated %}
+    {% if has_attr(current_user, 'role') %}
+    {% set user_role = current_user.role %}
+    {% else %}
+    {% set user_role = None %}
+    {% endif %}
+    <!-- ══════════════════ SIDEBAR ══════════════════ -->
+    <nav class="sidebar" id="sidebar">
+        <a class="sidebar-brand" href="{{ url_for('admin.index') }}">
+            <img src="{{ url_for('static', filename='images/nexera_icon.png') }}" class="brand-logo-icon" alt="N" />
+            <span class="brand-text-nexera">NEXERA</span>
+        </a>
+        <ul class="sidebar-nav">
+            {% if current_user.is_authenticated %}
+            {% if user_role != 'professor' %}
+            {# Admin navigation #}
+            <li class="nav-label">MAIN</li>
+            <li>
+                <a href="{{ url_for('admin.dashboard') }}"
+                    class="sidebar-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('admin.students') }}"
+                    class="sidebar-link {% if request.endpoint == 'admin.students' %}active{% endif %}">
+                    <i class="bi bi-people-fill"></i>
+                    <span>Students</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('admin.professors') }}"
+                    class="sidebar-link {% if request.endpoint == 'admin.professors' %}active{% endif %}">
+                    <i class="bi bi-person-badge-fill"></i>
+                    <span>Professors</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('admin.attendance') }}"
+                    class="sidebar-link {% if request.endpoint == 'admin.attendance' %}active{% endif %}">
+                    <i class="bi bi-calendar-check-fill"></i>
+                    <span>Attendance</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('admin.sessions') }}"
+                    class="sidebar-link {% if request.endpoint == 'admin.sessions' %}active{% endif %}">
+                    <i class="bi bi-broadcast-pin"></i>
+                    <span>Sessions</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('admin.contacts') }}"
+                    class="sidebar-link {% if request.endpoint == 'admin.contacts' %}active{% endif %}">
+                    <i class="bi bi-envelope"></i>
+                    <span>Contacts</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('admin.mail_tracker') }}"
+                    class="sidebar-link {% if request.endpoint == 'admin.mail_tracker' %}active{% endif %}">
+                    <i class="bi bi-mailbox2"></i>
+                    <span>Mail Tracker</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('admin.nexera') }}"
+                    class="sidebar-link nexera-nav-link {% if request.endpoint == 'admin.nexera' %}active{% endif %}">
+                    <i class="bi bi-stars"></i>
+                    <span>NEXERA AI</span>
+                </a>
+            </li>
+            {% elif user_role == 'professor' %}
+            {# Professor navigation #}
+            <li class="nav-label">MAIN</li>
+            <li>
+                <a href="{{ url_for('professor.dashboard') }}"
+                    class="sidebar-link {% if request.endpoint == 'professor.dashboard' %}active{% endif %}">
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('professor.sessions') }}"
+                    class="sidebar-link {% if request.endpoint == 'professor.sessions' %}active{% endif %}">
+                    <i class="bi bi-broadcast-pin"></i>
+                    <span>Sessions</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('professor.attendance') }}"
+                    class="sidebar-link {% if request.endpoint == 'professor.attendance' %}active{% endif %}">
+                    <i class="bi bi-calendar-check-fill"></i>
+                    <span>Attendance</span>
+                </a>
+            </li>
+            <li>
+                <a href="{{ url_for('professor.nexera') }}"
+                    class="sidebar-link nexera-nav-link {% if request.endpoint == 'professor.nexera' %}active{% endif %}">
+                    <i class="bi bi-stars"></i>
+                    <span>NEXERA AI</span>
+                </a>
+            </li>
+            {% endif %}
+            {% endif %}
+
+            <li class="nav-label mt-3">ACCOUNT</li>
+            <li>
+                <a href="{% if user_role == 'professor' %}{{ url_for('professor.logout') }}{% else %}{{ url_for('admin.logout') }}{% endif %}"
+                    class="sidebar-link">
+                    <i class="bi bi-box-arrow-right" style="color: var(--accent-red)"></i>
+                    <span style="color: var(--accent-red)">Logout</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <i class="bi bi-shield-lock-fill"></i>
+            <span class="sidebar-footer-text">
+                {% if user_role == 'professor' %}
+                Professor — Secured
+                {% elif user_role == 'student' %}
+                Student Portal
+                {% else %}
+                Admin — Secured
+                {% endif %}
+            </span>
+        </div>
+    </nav>
+
+    <!-- Mobile sidebar overlay backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- ══════════════════ MAIN WRAPPER ══════════════════ -->
+    <div class="main-wrapper" id="mainWrapper">
+
+        <!-- Topbar -->
+        <header class="topbar">
+            <button class="topbar-toggle" id="sidebarToggle" title="Toggle sidebar">
+                <i class="bi bi-layout-sidebar"></i>
+            </button>
+            <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+            <div class="topbar-right">
+                <span class="live-badge">
+                    <span class="live-dot"></span> LIVE
+                </span>
+                <span class="topbar-user">
+                    <i class="bi bi-person-circle"></i>
+                    {% if user_role == 'professor' %}
+                    {{ current_user.name }} (Professor)
+                    {% elif user_role == 'student' %}
+                    {{ current_user.name }} (Student)
+                    {% else %}
+                    Admin
+                    {% endif %}
+                </span>
+            </div>
+        </header>
+
+        <!-- Flash messages -->
+        <div class="flash-container">
+            {% for cat, msg in get_flashed_messages(with_categories=True) %}
+            <div class="alert alert-{{ cat }} alert-dismissible fade show" role="alert">
+                {{ msg }}
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Page content -->
+        <main class="page-content">
+            {% block content %}{% endblock %}
+        </main>
+
+        <!-- Footer -->
+        <footer class="site-footer">
+            <span class="footer-copy">&copy; 2026 NEXERA AI. All rights reserved.</span>
+            <span class="footer-sep"></span>
+            <span class="footer-dev">Developed by
+                <a href="https://www.linkedin.com/in/omar-askar-840263389/" target="_blank" rel="noopener"
+                    class="footer-link">Omar Askar</a>
+                <span class="footer-heart">♡</span>
+            </span>
+        </footer>
+    </div>
+
+    {% else %}
+    {% block auth_content %}{% endblock %}
+    {% endif %}
+
+
+    <!-- ══════════════════ TOAST ══════════════════ -->
+    <div class="toast-container" style="z-index:1060; pointer-events: none;">
+        <div id="appToast" class="toast align-items-center border-0" role="alert" style="pointer-events: auto;">
+            <div class="d-flex">
+                <div class="toast-body" id="toastBody">Message</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script>
+        /* ── Global: expose API key to JS modules ─────────────────────── */
+        const API_KEY = "{{ config['API_KEY'] }}";
+
+        /* ── Toast helper ─────────────────────────────────────────────── */
+        function showToast(msg, type = "success") {
+            const toast = document.getElementById("appToast");
+            const body = document.getElementById("toastBody");
+            body.textContent = msg;
+            toast.className = `toast align-items-center border-0 text-bg-${type}`;
+
+            // Remove any modal backdrop that might exist
+            const existingBackdrop = document.querySelector('.modal-backdrop');
+            if (existingBackdrop) {
+                existingBackdrop.remove();
+            }
+
+            // Ensure body scroll is enabled and unlocked
+            document.body.style.overflow = '';
+            document.body.style.paddingRight = '';
+            document.body.classList.remove('modal-open');
+
+            // Force center positioning
+            const toastContainer = document.querySelector('.toast-container');
+            if (toastContainer) {
+                toastContainer.style.position = 'fixed';
+                toastContainer.style.top = '50%';
+                toastContainer.style.left = '50%';
+                toastContainer.style.transform = 'translate(-50%, -50%)';
+                toastContainer.style.bottom = 'auto';
+                toastContainer.style.right = 'auto';
+                toastContainer.style.zIndex = '1060';
+                toastContainer.style.pointerEvents = 'none';
+            }
+            toast.style.pointerEvents = 'auto';
+            toast.style.zIndex = '1061';
+
+            // Show toast
+            const toastInstance = bootstrap.Toast.getOrCreateInstance(toast, { delay: 3500 });
+            toastInstance.show();
+        }
+
+        /* ── Sidebar toggle (desktop collapse / mobile open) ─────────── */
+        const sidebarToggle = document.getElementById("sidebarToggle");
+        const sidebar = document.getElementById("sidebar");
+        const mainWrapper = document.getElementById("mainWrapper");
+        const backdrop = document.getElementById("sidebarBackdrop");
+
+        if (sidebarToggle) {
+            sidebarToggle.addEventListener("click", () => {
+                const isMobile = window.innerWidth <= 768;
+
+                if (isMobile) {
+                    // Mobile: slide in/out full sidebar over content
+                    sidebar.classList.toggle("mobile-open");
+                    backdrop && backdrop.classList.toggle("active");
+                } else {
+                    // Desktop: collapse to icon-only rail
+                    sidebar.classList.toggle("collapsed");
+                    mainWrapper.classList.toggle("expanded");
+                }
+            });
+        }
+
+        /* Close mobile sidebar on backdrop click */
+        if (backdrop) {
+            backdrop.addEventListener("click", () => {
+                sidebar.classList.remove("mobile-open");
+                backdrop.classList.remove("active");
+            });
+        }
+
+        /* Auto-collapse on resize crossing breakpoint */
+
+        /* ── Fix modal backdrop blocking toast ──────────────────────────── */
+        (function () {
+            // Override Bootstrap's modal backdrop behavior for toast
+            const originalModalShow = bootstrap.Modal.prototype.show;
+            bootstrap.Modal.prototype.show = function () {
+                originalModalShow.call(this);
+                // Ensure toast container is above backdrop
+                setTimeout(() => {
+                    const toastContainer = document.querySelector('.toast-container');
+                    if (toastContainer) {
+                        toastContainer.style.zIndex = '1060';
+                        toastContainer.style.pointerEvents = 'none';
+                    }
+                    const toast = document.getElementById('appToast');
+                    if (toast) {
+                        toast.style.zIndex = '1061';
+                        toast.style.pointerEvents = 'auto';
+                    }
+                }, 10);
+            };
+
+            // Ensure body scroll is enabled when toast shows and remove backdrop
+            document.addEventListener('show.bs.toast', function () {
+                // Remove any modal backdrop
+                const backdrop = document.querySelector('.modal-backdrop');
+                if (backdrop) {
+                    backdrop.remove();
+                }
+
+                // Always enable body scroll for toast
+                document.body.style.overflow = '';
+                document.body.style.paddingRight = '';
+                document.body.classList.remove('modal-open');
+
+                // Force center positioning every time toast shows
+                const toastContainer = document.querySelector('.toast-container');
+                if (toastContainer) {
+                    toastContainer.style.position = 'fixed';
+                    toastContainer.style.top = '50%';
+                    toastContainer.style.left = '50%';
+                    toastContainer.style.transform = 'translate(-50%, -50%)';
+                    toastContainer.style.bottom = 'auto';
+                    toastContainer.style.right = 'auto';
+                    toastContainer.style.zIndex = '1060';
+                    toastContainer.style.pointerEvents = 'none';
+                }
+                const toast = document.getElementById('appToast');
+                if (toast) {
+                    toast.style.zIndex = '1061';
+                    toast.style.pointerEvents = 'auto';
+                }
+            });
+
+            // Also remove backdrop when toast is shown (immediate check)
+            document.addEventListener('shown.bs.toast', function () {
+                // Remove backdrop if no modal is open
+                const backdrop = document.querySelector('.modal-backdrop');
+                const hasOpenModal = document.querySelector('.modal.show');
+
+                if (backdrop && !hasOpenModal) {
+                    backdrop.remove();
+                }
+
+                // Always unlock scroll when toast shows
+                document.body.style.overflow = '';
+                document.body.style.paddingRight = '';
+                document.body.classList.remove('modal-open');
+
+                // Ensure toast is centered
+                const toastContainer = document.querySelector('.toast-container');
+                if (toastContainer) {
+                    toastContainer.style.position = 'fixed';
+                    toastContainer.style.top = '50%';
+                    toastContainer.style.left = '50%';
+                    toastContainer.style.transform = 'translate(-50%, -50%)';
+                }
+            });
+
+            // Watch for backdrop creation and remove it if toast is showing
+            setInterval(function () {
+                const backdrop = document.querySelector('.modal-backdrop');
+                const toast = document.getElementById('appToast');
+                const isToastShowing = toast && toast.classList.contains('show');
+                const hasOpenModal = document.querySelector('.modal.show');
+
+                if (backdrop && isToastShowing && !hasOpenModal) {
+                    backdrop.remove();
+                    document.body.style.overflow = '';
+                    document.body.style.paddingRight = '';
+                    document.body.classList.remove('modal-open');
+                }
+            }, 100);
+
+            // Monitor for backdrop creation and remove it when toast is showing
+            const observer = new MutationObserver(function (mutations) {
+                mutations.forEach(function (mutation) {
+                    if (mutation.addedNodes.length) {
+                        mutation.addedNodes.forEach(function (node) {
+                            if (node.classList && node.classList.contains('modal-backdrop')) {
+                                // Check if toast is showing
+                                const toast = document.getElementById('appToast');
+                                const isToastShowing = toast && toast.classList.contains('show');
+
+                                // If toast is showing and no modal is open, remove backdrop
+                                if (isToastShowing && !document.querySelector('.modal.show')) {
+                                    node.remove();
+                                    document.body.style.overflow = '';
+                                    document.body.style.paddingRight = '';
+                                    document.body.classList.remove('modal-open');
+                                } else if (toast) {
+                                    // Ensure toast is above backdrop
+                                    toast.style.zIndex = '1061';
+                                    toast.style.pointerEvents = 'auto';
+                                }
+                            }
+                        });
+                    }
+                });
+            });
+
+            observer.observe(document.body, {
+                childList: true,
+                subtree: true
+            });
+        })();
+        window.addEventListener("resize", () => {
+            if (window.innerWidth > 768) {
+                sidebar.classList.remove("mobile-open");
+                backdrop && backdrop.classList.remove("active");
+            }
+        });
+    </script>
+    <script src="{{ url_for('static', filename='js/voice_chat.js') }}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggleBtn = document.getElementById('nexeraVoiceToggle');
+            const widget = document.getElementById('nexeraVoiceWidget');
+            const closeBtn = document.querySelector('.nvw-close');
+            const micBtn = document.getElementById('nvwMicBtn');
+            const statusText = document.getElementById('nvwStatusText');
+            const transcriptBox = document.getElementById('nvwTranscript');
+            const orb = document.getElementById('nvwOrb');
+
+            let voiceClient = null;
+
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', () => {
+                    widget.classList.add('visible');
+                    toggleBtn.style.display = 'none';
+                });
+            }
+
+            if (closeBtn) {
+                closeBtn.addEventListener('click', () => {
+                    widget.classList.remove('visible');
+                    toggleBtn.style.display = 'flex';
+                    if (voiceClient) {
+                        voiceClient.stopAll();
+                        voiceClient = null;
+                        micBtn.classList.remove('mic-active');
+                        orb.className = 'nvw-orb';
+                        statusText.innerText = 'Offline';
+                    }
+                });
+            }
+
+            if (micBtn) {
+                micBtn.addEventListener('click', () => {
+                    if (voiceClient && voiceClient.isConnected) {
+                        if (voiceClient.isRecording) {
+                            // SUSPEND instead of stop
+                            voiceClient.suspendMic();
+                            micBtn.classList.remove('mic-active');
+                            orb.className = 'nvw-orb';
+                            statusText.innerText = 'Paused';
+                        } else {
+                            // RESUME instead of reconnecting
+                            voiceClient.resumeMic();
+                            micBtn.classList.add('mic-active');
+                            orb.className = 'nvw-orb listening';
+                            statusText.innerText = 'Listening...';
+                        }
+                    } else {
+                        // Start WebSocket Stream
+                        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                        const wsUrl = `${protocol}//${window.location.host}/voice-stream`;
+
+                        voiceClient = new NexeraVoiceClient();
+                        voiceClient.connect(wsUrl, (state, text) => {
+                            if (state === 'listening') {
+                                orb.className = 'nvw-orb listening';
+                                statusText.innerText = 'Listening...';
+                                micBtn.classList.add('mic-active');
+                            }
+                            else if (state === 'processing') {
+                                orb.className = 'nvw-orb processing';
+                                statusText.innerText = 'Thinking...';
+                            }
+                            else if (state === 'speaking') {
+                                orb.className = 'nvw-orb speaking';
+                                statusText.innerText = 'NEXERA Speaking';
+                                transcriptBox.innerText = text;
+                            }
+                            else if (state === 'transcript') {
+                                transcriptBox.innerText = text;
+                            }
+                            else if (state === 'disconnected' || state === 'error') {
+                                orb.className = 'nvw-orb';
+                                statusText.innerText = state;
+                                micBtn.classList.remove('mic-active');
+                            }
+                        });
+                    }
+                });
+            }
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

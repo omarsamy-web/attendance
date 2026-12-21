@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description"
+        content="NEXERA AI — AI-Powered Smart Attendance System. Real-time NFC tracking, intelligent analytics, cloud dashboard, and voice assistant integration." />
+    <title>NEXERA AI — NEXT LEVEL. NEW ERA.</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/nexera_icon.png') }}" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}" />
+    <!-- Spline Viewer Library -->
+    <script type="module" src="https://unpkg.com/@splinetool/viewer@1.12.61/build/spline-viewer.js"></script>
+</head>
+
+<body>
+
+    <!-- Background Canvas -->
+    <div class="bg-canvas" aria-hidden="true">
+        <!-- Background video -->
+        <video class="bg-video" autoplay muted loop playsinline disablePictureInPicture preload="metadata">
+            <source src="{{ url_for('assets_file', filename='ANIMATED GLOW TYPER.mp4') }}" type="video/mp4" />
+        </video>
+        <div class="bg-grid"></div>
+        <div class="bg-orb-1"></div>
+        <div class="bg-orb-2"></div>
+        <div class="bg-orb-3"></div>
+        <div class="particles" id="particles"></div>
+    </div>
+    <div class="scanline" aria-hidden="true"></div>
+
+    <!-- ========================
+       NAVBAR
+  ======================== -->
+    <nav class="navbar" id="navbar" aria-label="Main navigation">
+        <a href="#" class="nav-brand" aria-label="NEXERA AI Home">
+            <img src="{{ url_for('static', filename='images/NEXERA GLOW.png') }}" alt="NEXERA AI Logo"
+                class="nav-logo-glow" />
+            <span class="beta-badge">Beta</span>
+        </a>
+
+        <ul class="nav-links" role="list">
+            <li><a href="#" class="active">Home</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+
+        <div class="nav-cta">
+            <a href="{{ url_for('admin.login') }}" class="btn-nav btn-nav-outline">Sign In</a>
+            <a href="{{ url_for('admin.register') }}" class="btn-nav btn-nav-solid">Get Started</a>
+        </div>
+    </nav>
+
+    <!-- ========================
+       HERO SECTION
+  ======================== -->
+    <main>
+        <section class="hero" aria-label="Hero Section">
+
+            <!-- LEFT COLUMN -->
+            <div class="hero-left">
+
+                <div class="hero-tag">
+                    <span class="hero-tag-dot" aria-hidden="true"></span>
+                    AI-Powered Attendance · Now Live
+                </div>
+
+                <h1 class="hero-headline">
+                    NEXT LEVEL.<br />
+                    <span>NEW ERA.</span>
+                </h1>
+
+                <p class="hero-subhead">AI-Powered Smart Attendance System</p>
+
+                <p class="hero-desc">
+                    <strong>Real-time NFC tracking</strong>, intelligent analytics, cloud dashboard,
+                    and <strong>voice assistant integration</strong> — all in one connected ecosystem.
+                </p>
+
+                <!-- Stats -->
+                <div class="hero-stats" aria-label="Platform Statistics">
+                    <div class="stat-item">
+                        <span class="stat-value">99.8%</span>
+                        <span class="stat-label">Accuracy</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value">&lt;0.3s</span>
+                        <span class="stat-label">Scan Speed</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value">50K+</span>
+                        <span class="stat-label">Daily Scans</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value">100%</span>
+                        <span class="stat-label">Cloud Sync</span>
+                    </div>
+                </div>
+
+                <!-- CTA Buttons -->
+                <div class="hero-buttons">
+                    <a href="{{ url_for('admin.register') }}" class="btn-primary" id="btn-get-started">
+                        Get Started
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                            aria-hidden="true">
+                            <path d="M5 12h14M12 5l7 7-7 7" />
+                        </svg>
+                    </a>
+                    <a href="{{ url_for('admin.dashboard') }}" class="btn-secondary" id="btn-dashboard">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                            aria-hidden="true">
+                            <rect x="3" y="3" width="7" height="7" rx="1" />
+                            <rect x="14" y="3" width="7" height="7" rx="1" />
+                            <rect x="14" y="14" width="7" height="7" rx="1" />
+                            <rect x="3" y="14" width="7" height="7" rx="1" />
+                        </svg>
+                        View Dashboard
+                    </a>
+                </div>
+
+            </div><!-- /hero-left -->
+
+            <!-- RIGHT COLUMN -->
+            <div class="hero-right" aria-label="NEXERA AI Robot Visualization">
+
+                <div class="hero-visual-wrap">
+
+                    <!-- Glow ring -->
+                    <div class="hero-glow-ring" aria-hidden="true"></div>
+
+                    <!-- Spline 3D Robot -->
+                    <div id="hero-robot-3d" class="hero-robot-3d" aria-label="Interactive 3D NEXERA robot">
+                        <spline-viewer loading-anim-type="none"
+                            url="https://prod.spline.design/n2Cf1AS5Ftud0Voz/scene.splinecode">
+                        </spline-viewer>
+                    </div>
+
+                    <!-- NFC ripple effect -->
+                    <div class="nfc-ripple" aria-hidden="true">
+                        <div class="nfc-ring"></div>
+                        <div class="nfc-ring"></div>
+                        <div class="nfc-ring"></div>
+                    </div>
+
+                    <!-- Floating badge: Real-Time Analytics -->
+                    <div class="float-badge badge-analytics" aria-label="Real-Time Analytics Feature">
+                        <span class="float-badge-dot" aria-hidden="true"></span>
+                        Real-Time Analytics
+                    </div>
+
+                    <!-- Floating badge: NFC Smart Scan -->
+                    <div class="float-badge badge-nfc" aria-label="NFC Smart Scan Feature">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#c8f135" stroke-width="2"
+                            aria-hidden="true">
+                            <path
+                                d="M5 12.5c0-3.866 3.134-7 7-7s7 3.134 7 7M3 12.5C3 7.253 7.253 3 12.5 3S22 7.253 22 12.5" />
+                        </svg>
+                        NFC Smart Scan
+                    </div>
+
+                    <!-- Floating badge: Cloud-Based -->
+                    <div class="float-badge badge-cloud" aria-label="Cloud-Based Feature">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#c8f135" stroke-width="2"
+                            aria-hidden="true">
+                            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+                        </svg>
+                        Cloud-Based
+                    </div>
+
+                    <!-- Scan Status Card -->
+                    <div class="scan-card" aria-label="Scan Status">
+                        <div class="scan-card-header">NFC Scan Status</div>
+                        <div class="scan-status">
+                            <span class="scan-status-dot" aria-hidden="true"></span>
+                            Active Scanning
+                        </div>
+                        <div class="scan-bar" aria-hidden="true">
+                            <div class="scan-bar-fill"></div>
+                        </div>
+                    </div>
+
+                    <!-- Floating badge: Voice Assistant -->
+                    <div class="float-badge badge-voice" aria-label="Voice Assistant Feature"
+                        style="transform: translateY(0px); font-size: 1em;">
+                        <svg width="20" height="20" viewBox="0 0 28 28" fill="none" stroke="#c8f135" stroke-width="2"
+                            aria-hidden="true" style="vertical-align: middle;">
+                            <path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z" />
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3" />
+                        </svg>
+                        <span style="margin-left: 7px;">Voice Assistant Ready</span>
+                    </div>
+
+
+
+
+                </div><!-- /hero-visual-wrap -->
+
+            </div><!-- /hero-right -->
+
+        </section>
+
+        <!-- AI & Automation Services Marquee -->
+        <div class="marquee-container" aria-label="AI and Automation Services">
+            <div class="marquee-track">
+                <!-- Group 1 -->
+                <div class="marquee-group">
+                    <span class="marquee-item">AI-Driven Analytics</span>
+                    <span class="marquee-item">Autonomous Workflows</span>
+                    <span class="marquee-item">Predictive Operations</span>
+                    <span class="marquee-item">NFC Automation</span>
+                    <span class="marquee-item">Cognitive Systems</span>
+                    <span class="marquee-item">Edge Intelligence</span>
+                </div>
+                <!-- Group 2 (Duplicate for seamless loop) -->
+                <div class="marquee-group">
+                    <span class="marquee-item">AI-Driven Analytics</span>
+                    <span class="marquee-item">Autonomous Workflows</span>
+                    <span class="marquee-item">Predictive Operations</span>
+                    <span class="marquee-item">NFC Automation</span>
+                    <span class="marquee-item">Cognitive Systems</span>
+                    <span class="marquee-item">Edge Intelligence</span>
+                </div>
+            </div>
+        </div>
+
+
+    </main>
+
+    <!-- ========================
+       FEATURES SECTION
+    ======================== -->
+    <section class="section" id="features" aria-label="Features">
+        <div class="section-header">
+            <div class="section-tag">What We Offer</div>
+            <h2 class="section-title">Everything you need,<br /><span>nothing you don't</span></h2>
+            <p class="section-desc">NEXERA AI combines cutting-edge NFC hardware with intelligent cloud software to
+                deliver a seamless, zero-friction attendance experience.</p>
+        </div>
+        <div class="features-grid">
+            <!-- 1. Large (2x2) -->
+            <div class="feature-card feature-large">
+                <!-- Using Analytics image as fallback for NFC scan since generation failed -->
+                <img src="{{ url_for('static', filename='images/features/feature_analytics_1772884702992.png') }}"
+                    class="feature-card-bg" alt="NFC Tech">
+                <div class="feature-bg-mask"></div>
+                <div class="feature-card-icon">📡</div>
+                <div class="feature-card-title">Real-Time NFC Scanning</div>
+                <div class="feature-card-desc">Students tap in with NFC cards in under 0.3 seconds. Records are
+                    committed to the cloud instantly with zero manual entry required. Built for rapid campus transit.
+                </div>
+            </div>
+            <!-- 2. Wide (2x1) -->
+            <div class="feature-card feature-wide">
+                <img src="{{ url_for('static', filename='images/features/feature_ai_anomaly_1772884468001.png') }}"
+                    class="feature-card-bg" alt="AI Anomaly">
+                <div class="feature-bg-mask"></div>
+                <div class="feature-card-icon">🧠</div>
+                <div class="feature-card-content">
+                    <div class="feature-card-title">AI Anomaly Detection</div>
+                    <div class="feature-card-desc">NEXERA AI learns your attendance patterns and flags anomalies —
+                        duplicate
+                        scans, irregular sessions, or suspicious behaviour — automatically.</div>
+                </div>
+            </div>
+            <!-- 3. Standard (1x1) -->
+            <div class="feature-card feature-standard">
+                <img src="{{ url_for('static', filename='images/features/feature_cloud_dashboard_1772884483245.png') }}"
+                    class="feature-card-bg" alt="Cloud Dashboard">
+                <div class="feature-bg-mask"></div>
+                <div class="feature-card-icon">☁️</div>
+                <div class="feature-card-title">Cloud Dashboard</div>
+                <div class="feature-card-desc">Beautiful real-time admin dashboard with live scan feed and full CSV
+                    exports.</div>
+            </div>
+            <!-- 4. Tall (1x2) -->
+            <div class="feature-card feature-tall">
+                <img src="{{ url_for('static', filename='images/features/feature_voice_ai_1772884547475.png') }}"
+                    class="feature-card-bg" alt="Voice AI">
+                <div class="feature-bg-mask"></div>
+                <div class="feature-card-icon">🎙️</div>
+                <div class="feature-card-content">
+                    <div class="feature-card-title">Voice Assistant Integration</div>
+                    <div class="feature-card-desc">Speak naturally to NEXERA AI. Ask about student attendance, session
+                        stats, or request reports — all powered by large language models.</div>
+                </div>
+            </div>
+            <!-- 5. Wide (2x1) -->
+            <div class="feature-card feature-wide">
+                <img src="{{ url_for('static', filename='images/features/feature_analytics_1772884702992.png') }}"
+                    class="feature-card-bg" alt="Analytics">
+                <div class="feature-bg-mask"></div>
+                <div class="feature-card-icon">📊</div>
+                <div class="feature-card-content">
+                    <div class="feature-card-title">Intelligent Analytics</div>
+                    <div class="feature-card-desc">Per-subject breakdowns, session summaries, daily trends, and
+                        department-level reporting — all in one organised place.</div>
+                </div>
+            </div>
+            <!-- 6. Standard (1x1) -->
+            <div class="feature-card feature-standard">
+                <img src="{{ url_for('static', filename='images/features/feature_security_1772884719658.png') }}"
+                    class="feature-card-bg" alt="Security">
+                <div class="feature-bg-mask"></div>
+                <div class="feature-card-icon">🔒</div>
+                <div class="feature-card-title">Enterprise Security</div>
+                <div class="feature-card-desc">Role-based access control, hashed credentials, and read-only student
+                    portals.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================
+       PRICING SECTION
+    ======================== -->
+    <section class="section" id="pricing" aria-label="Pricing">
+        <div class="section-header">
+            <div class="section-tag">Pricing</div>
+            <h2 class="section-title">Our <span>pricing</span></h2>
+            <p class="section-desc">Choose the plan that fits your institution. Start free, scale as you grow. No hidden
+                fees, no contracts.</p>
+        </div>
+        <div class="pricing-grid">
+            <div class="pricing-card">
+                <div class="pricing-plan">Free</div>
+                <div class="pricing-price"><sup>$</sup>0</div>
+                <div class="pricing-period">Forever free for small teams</div>
+                <div class="pricing-divider"></div>
+                <ul class="pricing-features">
+                    <li><span class="check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="3">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg></span> Up to 50 students</li>
+                    <li><span class="check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="3">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg></span> 1 admin account</li>
+                    <li><span class="check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="3">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg></span> NFC scanning &amp; dashboard</li>
+                    <li><span class="check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="3">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg></span> CSV export</li>
+                    <li><span class="check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="3">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg></span> Student portal</li>
+                </ul>
+                <a href="{{ url_for('admin.register') }}" class="pricing-cta outline">Get Started Free</a>
+            </div>
+            <div class="pricing-card featured">
+                <div class="pricing-badge">Most Popular</div>
+                <div class="pricing-plan">Pro</div>
+                <div class="pricing-price"><sup>$</sup>29</div>
+                <div class="pricing-period">per month, billed annually</div>
+                <div class="pricing-divider"></div>
+                <ul class="pricing-features">
+                    <li><span class="check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="3">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg></span> Unlimited students</li>
+                    <li><span class="check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="3">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg></span> Multiple admin accounts</li>
+                    <li><span class="check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="3">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg></span> NEXERA AI Chat + Voice</li>
+                    <li><span class="check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="3">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg></span> Advanced analytics &amp; reports</li>
+                    <li><span class="check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="3">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg></span> Priority support</li>
+                    <li><span class="check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="3">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg></span> API access</li>
+                </ul>
+                <a href="{{ url_for('admin.register') }}" class="pricing-cta solid">Start Pro Trial</a>
+            </div>
+            <div class="pricing-card">
+                <div class="pricing-plan">Enterprise</div>
+                <div class="pricing-price" style="font-size:2rem;">Custom</div>
+                <div class="pricing-period">Tailored for large institutions</div>
+                <div class="pricing-divider"></div>
+                <ul class="pricing-features">
+                    <li><span class="check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="3">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg></span> On-premise deployment</li>
+                    <li><span class="check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="3">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg></span> Custom integrations</li>
+                    <li><span class="check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="3">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg></span> Dedicated account manager</li>
+                    <li><span class="check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="3">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg></span> SLA &amp; uptime guarantee</li>
+                    <li><span class="check"><svg width="10" height="10" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="3">
+                                <polyline points="20 6 9 17 4 12" />
+                            </svg></span> White-label option</li>
+                </ul>
+                <a href="#contact" class="pricing-cta outline">Contact Us</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================
+       CONTACT SECTION
+    ======================== -->
+    <section class="section" id="contact" aria-label="Contact">
+        <div class="section-header">
+            <div class="section-tag">Contact</div>
+            <h2 class="section-title">Get in <span>Touch</span></h2>
+            <p class="section-desc">Have questions, feedback, or want to explore a custom deployment? We'd love to hear
+                from you.</p>
+        </div>
+        <div class="contact-grid">
+            <div class="contact-cards-wrapper">
+                <!-- Omar Askar Contact Card -->
+                <div class="contact-info">
+                    <div class="contact-item">
+                        <div class="contact-item-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                <circle cx="12" cy="7" r="4" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="contact-item-label">Co-founder</div>
+                            <div class="contact-item-value"><a href="https://www.linkedin.com/in/omar-askar-840263389/"
+                                    target="_blank" rel="noopener">Omar Askar</a></div>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-item-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                                <polyline points="22,6 12,13 2,6" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="contact-item-label">Email</div>
+                            <div class="contact-item-value"><a href="mailto:osamy5599@gmail.com">osamy5599@gmail.com</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-item-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path
+                                    d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                                <rect x="2" y="9" width="4" height="12" />
+                                <circle cx="4" cy="4" r="2" />
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="contact-item-label">LinkedIn</div>
+                            <div class="contact-item-value"><a href="https://www.linkedin.com/in/omar-askar-840263389/"
+                                    target="_blank" rel="noopener">linkedin.com/in/omar-askar-840263389</a></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="contact-form">
+                <div class="cf-field">
+                    <label for="cf-name">Your Name</label>
+                    <input type="text" id="cf-name" placeholder="Enter your name" />
+                </div>
+                <div class="cf-field">
+                    <label for="cf-email">Email Address</label>
+                    <input type="email" id="cf-email" placeholder="you@example.com" />
+                </div>
+                <div class="cf-field">
+                    <label for="cf-msg">Message</label>
+                    <textarea id="cf-msg" rows="5"
+                        placeholder="Tell us about your institution or ask a question…"></textarea>
+                </div>
+                <button class="cf-submit" onclick="sendContactForm(event)">Send Message</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================
+       FOOTER
+    ======================== -->
+    <footer class="site-footer" aria-label="Site footer">
+        <a href="#" class="footer-brand" aria-label="NEXERA AI home">
+            <img src="{{ url_for('static', filename='images/nexera_icon.png') }}" alt="NEXERA AI" />
+            <span class="footer-brand-name">NEXERA AI</span>
+        </a>
+        <div class="footer-copy">
+            &copy; 2026 <a href="https://www.linkedin.com/in/omar-askar-840263389/" target="_blank" rel="noopener">Omar Askar</a>. All rights reserved.
+        </div>
+        <ul class="footer-links" role="list">
+            <li><a href="#features">Features</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#contact">Contact</a></li>
+            <li><a href="{{ url_for('admin.proposal') }}">Proposal</a></li>
+            <li><a href="{{ url_for('admin.login') }}">Sign In</a></li>
+        </ul>
+    </footer>
+
+
+    <script>
+        // ─── Navbar scroll effect ───────────────────────
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 20);
+        }, { passive: true });
+
+        // ─── Floating particles ─────────────────────────
+        const container = document.getElementById('particles');
+        const PARTICLE_COUNT = 40;
+
+        function createParticle() {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const x = Math.random() * 100;
+            const delay = Math.random() * 12;
+            const duration = 8 + Math.random() * 10;
+            const size = 1 + Math.random() * 3;
+            p.style.cssText = `
+        left: ${x}%;
+        bottom: ${Math.random() * 30}%;
+        width: ${size}px;
+        height: ${size}px;
+        animation-duration: ${duration}s;
+        animation-delay: ${delay}s;
+        opacity: 0;
+      `;
+            return p;
+        }
+
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+            container.appendChild(createParticle());
+        }
+
+        // ─── Spline 3D Robot ─────────────────────────────
+        // The Spline model is embedded via spline-viewer web component above
+        // The viewer component handles all interactions and rendering
+
+        // ─── Intersection observer for feature pills ────
+        const pills = document.querySelectorAll('.feature-pill');
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach((entry, i) => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animationDelay = `${i * 0.1}s`;
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+        pills.forEach(p => io.observe(p));
+
+        // ─── Counter animation for stat values ─────────
+        function animateCount(el, end, suffix = '', decimals = 0) {
+            const duration = 2000;
+            const startTime = performance.now();
+            const startVal = 0;
+
+            function update(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const val = startVal + (end - startVal) * eased;
+                el.textContent = decimals ? val.toFixed(decimals) + suffix : Math.round(val) + suffix;
+                if (progress < 1) requestAnimationFrame(update);
+            }
+            requestAnimationFrame(update);
+        }
+
+        // Trigger on scroll into view
+        const statsIo = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting) {
+                animateCount(document.querySelector('.stat-item:nth-child(1) .stat-value'), 99.8, '%', 1);
+                animateCount(document.querySelector('.stat-item:nth-child(3) .stat-value'), 50, 'K+');
+                statsIo.disconnect();
+            }
+        }, { threshold: 0.5 });
+
+        const statsEl = document.querySelector('.hero-stats');
+        if (statsEl) statsIo.observe(statsEl);
+
+        // ─── Contact form — POST to DB via /api/contact ─
+        async function sendContactForm(e) {
+            e.preventDefault();
+            const name = document.getElementById('cf-name').value.trim();
+            const email = document.getElementById('cf-email').value.trim();
+            const message = document.getElementById('cf-msg').value.trim();
+            if (!name || !email || !message) {
+                showCfStatus('Please fill in all fields.', false);
+                return;
+            }
+            const btn = document.querySelector('.cf-submit');
+            btn.disabled = true;
+            btn.textContent = 'Sending\u2026';
+            try {
+                const res = await fetch('/api/contact', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, message }),
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showCfStatus('\u2713 Message sent! We\'ll be in touch.', true);
+                    document.getElementById('cf-name').value = '';
+                    document.getElementById('cf-email').value = '';
+                    document.getElementById('cf-msg').value = '';
+                } else {
+                    showCfStatus(data.message || 'Something went wrong.', false);
+                }
+            } catch (err) {
+                showCfStatus('Network error — please try again.', false);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Send Message';
+            }
+        }
+
+        function showCfStatus(text, ok) {
+            let el = document.getElementById('cf-status');
+            if (!el) {
+                el = document.createElement('p');
+                el.id = 'cf-status';
+                el.style.cssText = 'margin-top:.75rem; font-size:13px; font-weight:600; border-radius:8px; padding:10px 14px;';
+                document.querySelector('.cf-submit').insertAdjacentElement('afterend', el);
+            }
+            el.textContent = text;
+            el.style.color = ok ? '#c8f135' : '#ff8080';
+            el.style.background = ok ? 'rgba(200,241,53,.08)' : 'rgba(255,92,92,.1)';
+            el.style.border = ok ? '1px solid rgba(200,241,53,.25)' : '1px solid rgba(255,92,92,.25)';
+        }
+
+        // ─── 3D SCROLL REVEAL SYSTEM ────────────────────
+        (function () {
+            // 1. Tag all scrollable elements
+            const SELECTORS = [
+                '.section-header',
+                '.feature-card',
+                '.pricing-card',
+                '.contact-info',
+                '.contact-form',
+                '.section-tag',
+                '.site-footer'
+            ];
+
+            // Mark stagger containers
+            document.querySelectorAll('.features-grid, .pricing-grid').forEach(el => {
+                el.classList.add('reveal-stagger');
+            });
+
+            // Apply reveal classes
+            document.querySelectorAll('.contact-info').forEach(el => el.classList.add('reveal-left'));
+            document.querySelectorAll('.contact-form').forEach(el => el.classList.add('reveal-right'));
+
+            document.querySelectorAll(
+                '.section-header, .feature-card, .pricing-card, .site-footer'
+            ).forEach(el => el.classList.add('reveal'));
+
+            // 2. IntersectionObserver to fire in-view
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('in-view');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+
+            document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => {
+                observer.observe(el);
+            });
+
+            // 3. Hero parallax — subtle scale+translate as user scrolls away from hero
+            const heroSection = document.querySelector('.hero');
+            const heroVisual = document.querySelector('.hero-visual-wrap');
+            const heroLeft = document.querySelector('.hero-left');
+
+            function onScroll() {
+                const scrollY = window.scrollY;
+                const maxScroll = window.innerHeight * 0.8;
+                const progress = Math.min(scrollY / maxScroll, 1);
+
+                // Hero visual drifts backward (scale down + translate up)
+                if (heroVisual) {
+                    const scale = 1 - 0.07 * progress;
+                    const ty = -30 * progress;
+                    const rX = 8 * progress;       // tilt slightly backward
+                    heroVisual.style.transform = `perspective(1200px) rotateX(${rX}deg) translateY(${ty}px) scale(${scale})`;
+                    heroVisual.style.opacity = 1 - 0.4 * progress;
+                }
+
+                // Hero text drifts up faster
+                if (heroLeft) {
+                    heroLeft.style.transform = `translateY(${-20 * progress}px)`;
+                    heroLeft.style.opacity = 1 - 0.5 * progress;
+                }
+            }
+
+            window.addEventListener('scroll', onScroll, { passive: true });
+        })();
+    </script>
+
+</body>
+
+</html>

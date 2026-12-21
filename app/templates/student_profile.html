@@ -1,0 +1,318 @@
+{% extends "student_base.html" %}
+
+{% block title %}My Profile — NEXERA AI{% endblock %}
+
+{% block topbar_title %}
+<i class="bi bi-person-fill" style="color:var(--brand);margin-right:8px;"></i>My Profile
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-card {
+        background: linear-gradient(135deg, var(--surface) 0%, rgba(255, 255, 255, 0.04) 100%);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 2.5rem;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(200, 241, 53, 0.05);
+        backdrop-filter: blur(10px);
+        position: relative;
+        overflow: hidden;
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    .profile-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--brand) 0%, rgba(200, 241, 53, 0.5) 100%);
+        box-shadow: 0 0 20px var(--brand-glow);
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .profile-header {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 1.5rem;
+    }
+
+    .profile-avatar {
+        width: 90px;
+        height: 90px;
+        background: linear-gradient(135deg, var(--brand-dim) 0%, rgba(200, 241, 53, 0.15) 100%);
+        border: 3px solid var(--border-brand);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--brand);
+        font-size: 2.5rem;
+        flex-shrink: 0;
+        box-shadow: 0 8px 24px rgba(200, 241, 53, 0.2), inset 0 0 20px rgba(200, 241, 53, 0.1);
+        position: relative;
+        animation: avatarPulse 3s ease-in-out infinite;
+    }
+
+    .profile-avatar::after {
+        content: '';
+        position: absolute;
+        inset: -4px;
+        border-radius: 50%;
+        border: 2px solid var(--brand);
+        opacity: 0.3;
+        animation: ripple 2s ease-out infinite;
+    }
+
+    @keyframes avatarPulse {
+        0%, 100% {
+            box-shadow: 0 8px 24px rgba(200, 241, 53, 0.2), inset 0 0 20px rgba(200, 241, 53, 0.1);
+        }
+        50% {
+            box-shadow: 0 8px 32px rgba(200, 241, 53, 0.3), inset 0 0 30px rgba(200, 241, 53, 0.15);
+        }
+    }
+
+    @keyframes ripple {
+        0% {
+            transform: scale(1);
+            opacity: 0.3;
+        }
+        100% {
+            transform: scale(1.2);
+            opacity: 0;
+        }
+    }
+
+    .profile-info h2 {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: var(--text);
+        margin-bottom: 0.5rem;
+        font-family: 'Space Grotesk', sans-serif;
+        background: linear-gradient(135deg, var(--text) 0%, var(--brand) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .profile-info .academic-id {
+        font-size: 0.95rem;
+        color: var(--text-dim);
+        font-family: 'Courier New', monospace;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        padding: 4px 12px;
+        background: var(--surface2);
+        border-radius: 8px;
+        display: inline-block;
+        border: 1px solid var(--border);
+    }
+
+    .info-section {
+        margin-bottom: 1.5rem;
+    }
+
+    .info-section:last-child {
+        margin-bottom: 0;
+    }
+
+    .info-section-title {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--brand);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .info-section-title::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, var(--border-brand) 0%, transparent 100%);
+    }
+
+    .info-row {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        padding: 1rem;
+        border-bottom: 1px solid var(--border);
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        margin-bottom: 4px;
+    }
+
+    .info-row:hover {
+        background: var(--surface2);
+        padding-left: 1.25rem;
+    }
+
+    .info-row:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+
+    .info-label {
+        font-size: 0.875rem;
+        color: var(--text-dim);
+        min-width: 140px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 500;
+    }
+
+    .info-label i {
+        color: var(--brand);
+        font-size: 1rem;
+    }
+
+    .info-value {
+        font-size: 1rem;
+        color: var(--text);
+        font-weight: 600;
+        flex: 1;
+    }
+
+    .subject-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        background: linear-gradient(135deg, var(--brand-soft) 0%, rgba(200, 241, 53, 0.12) 100%);
+        border: 1px solid var(--border-brand);
+        border-radius: 24px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--brand);
+        margin: 6px 6px 6px 0;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(200, 241, 53, 0.1);
+        animation: fadeInUp 0.5s ease-out backwards;
+    }
+
+    .subject-badge:nth-child(1) { animation-delay: 0.1s; }
+    .subject-badge:nth-child(2) { animation-delay: 0.15s; }
+    .subject-badge:nth-child(3) { animation-delay: 0.2s; }
+    .subject-badge:nth-child(4) { animation-delay: 0.25s; }
+    .subject-badge:nth-child(5) { animation-delay: 0.3s; }
+
+    .subject-badge:hover {
+        transform: translateY(-2px) scale(1.05);
+        box-shadow: 0 4px 16px rgba(200, 241, 53, 0.25);
+        border-color: var(--brand);
+    }
+
+    .subject-badge i {
+        font-size: 0.8rem;
+        transition: transform 0.3s ease;
+    }
+
+    .subject-badge:hover i {
+        transform: rotate(15deg) scale(1.1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-card">
+    {% if student %}
+    <div class="profile-header">
+        <div class="profile-avatar">
+            <i class="bi bi-person-fill"></i>
+        </div>
+        <div class="profile-info">
+            <h2>{{ student.name }}</h2>
+            <div class="academic-id">ID: {{ student.academic_number }}</div>
+        </div>
+    </div>
+
+    <div class="info-section">
+        <div class="info-section-title">Personal Information</div>
+        <div class="info-row">
+            <div class="info-label">
+                <i class="bi bi-person-badge"></i> Full Name
+            </div>
+            <div class="info-value">{{ student.name }}</div>
+        </div>
+        <div class="info-row">
+            <div class="info-label">
+                <i class="bi bi-hash"></i> Academic Number
+            </div>
+            <div class="info-value">{{ student.academic_number }}</div>
+        </div>
+        <div class="info-row">
+            <div class="info-label">
+                <i class="bi bi-building"></i> Department
+            </div>
+            <div class="info-value">{{ student.department }}</div>
+        </div>
+        <div class="info-row">
+            <div class="info-label">
+                <i class="bi bi-credit-card-2-front"></i> NFC UID
+            </div>
+            <div class="info-value"><code style="background: var(--brand-dim); padding: 2px 6px; border-radius: 4px;">{{ student.nfc_uid }}</code></div>
+        </div>
+    </div>
+
+    <div class="info-section">
+        <div class="info-section-title">Registered Subjects</div>
+        {% if student_subjects %}
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem;">
+            {% for subject in student_subjects %}
+            <span class="subject-badge">
+                <i class="bi bi-book-fill"></i>
+                {{ subject }}
+            </span>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="color: var(--text-muted); font-size: 0.9rem; padding: 0.75rem 0;">
+            No subjects registered yet. Attendance records will appear here once you start attending sessions.
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="info-section">
+        <div class="info-section-title">Attendance Summary</div>
+        <div class="info-row">
+            <div class="info-label">
+                <i class="bi bi-calendar-check"></i> Total Sessions
+            </div>
+            <div class="info-value">{{ records|length }} session{{ 's' if records|length != 1 else '' }}</div>
+        </div>
+        <div class="info-row">
+            <div class="info-label">
+                <i class="bi bi-book"></i> Subjects Attended
+            </div>
+            <div class="info-value">{{ subjects_count }} subject{{ 's' if subjects_count != 1 else '' }}</div>
+        </div>
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 3rem 1rem; color: var(--text-muted);">
+        <i class="bi bi-exclamation-triangle" style="font-size: 3rem; margin-bottom: 1rem; display: block;"></i>
+        <p>Student profile not found. Please contact an administrator.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

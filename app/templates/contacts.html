@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block title %}Contact Messages{% endblock %}
+{% block page_title %}<i class="bi bi-envelope-fill me-2"></i>Contact Messages
+{% if unread > 0 %}<span
+    style="background:var(--accent);color:#050507;font-size:11px;font-weight:800;padding:2px 10px;border-radius:50px;margin-left:8px;">{{
+    unread }} new</span>{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<div class="glass-card">
+
+    <div class="glass-card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span><i class="bi bi-inbox me-2"></i>{{ messages|length }} message{{ 's' if messages|length != 1 else ''
+            }}</span>
+        <input type="text" id="msgSearch" class="form-control custom-input" style="max-width:220px"
+            placeholder="🔍  Search…" oninput="filterMessages()" />
+    </div>
+
+    {% if messages %}
+    <div id="msgList" style="display:flex;flex-direction:column;gap:0;">
+        {% for m in messages %}
+        <div class="msg-row {% if not m.is_read %}msg-unread{% endif %}" id="msg-{{ m.id }}"
+            data-text="{{ (m.name ~ ' ' ~ m.email ~ ' ' ~ m.message)|lower }}">
+            <div class="msg-meta">
+                <div class="msg-avatar">{{ m.name[0]|upper }}</div>
+                <div>
+                    <div class="msg-name">{{ m.name }}
+                        {% if not m.is_read %}<span class="msg-badge">NEW</span>{% endif %}
+                    </div>
+                    <div class="msg-email"><a href="mailto:{{ m.email }}">{{ m.email }}</a></div>
+                </div>
+                <div class="msg-time ms-auto">{{ m.created_at.strftime('%b %d, %Y — %H:%M') }}</div>
+            </div>
+            <div class="msg-body">{{ m.message }}</div>
+            <div class="msg-actions">
+                {% if not m.is_read %}
+                <button class="btn-sm-outline" onclick="markRead({{ m.id }})">
+                    <i class="bi bi-check2-circle"></i> Mark as read
+                </button>
+                {% endif %}
+                <a href="mailto:{{ m.email }}?subject=Re: Your NEXERA AI message" class="btn-sm-outline">
+                    <i class="bi bi-reply"></i> Reply
+                </a>
+                <button class="btn-sm-danger" onclick="deleteMsg({{ m.id }})">
+                    <i class="bi bi-trash"></i> Delete
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="padding:3rem;text-align:center;color:var(--text-muted);">
+        <i class="bi bi-inbox" style="font-size:2.5rem;display:block;margin-bottom:1rem;opacity:.4;"></i>
+        No contact messages yet.
+    </div>
+    {% endif %}
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<style>
+    .msg-row {
+        border-bottom: 1px solid var(--glass-border, rgba(255, 255, 255, .08));
+        padding: 1.25rem 1.5rem;
+        transition: background .2s;
+    }
+
+    .msg-row:last-child {
+        border-bottom: none;
+    }
+
+    .msg-row:hover {
+        background: rgba(255, 255, 255, .03);
+    }
+
+    .msg-unread {
+        background: rgba(200, 241, 53, .04);
+    }
+
+    .msg-meta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: .75rem;
+        flex-wrap: wrap;
+    }
+
+    .msg-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: rgba(200, 241, 53, .15);
+        border: 1px solid rgba(200, 241, 53, .3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        font-weight: 800;
+        color: #c8f135;
+        flex-shrink: 0;
+    }
+
+    .msg-name {
+        font-weight: 700;
+        font-size: 15px;
+        color: var(--text-light, #f0f4f8);
+    }
+
+    .msg-email a {
+        font-size: 13px;
+        color: rgba(200, 241, 53, .7);
+        text-decoration: none;
+    }
+
+    .msg-email a:hover {
+        text-decoration: underline;
+    }
+
+    .msg-badge {
+        background: #c8f135;
+        color: #050507;
+        font-size: 9px;
+        font-weight: 900;
+        padding: 2px 7px;
+        border-radius: 50px;
+        margin-left: 8px;
+        letter-spacing: .06em;
+        vertical-align: middle;
+    }
+
+    .msg-time {
+        font-size: 12px;
+        color: rgba(240, 244, 248, .4);
+        white-space: nowrap;
+    }
+
+    .msg-body {
+        font-size: 14px;
+        color: rgba(240, 244, 248, .65);
+        line-height: 1.65;
+        white-space: pre-wrap;
+        padding: .5rem .75rem;
+        background: rgba(255, 255, 255, .03);
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, .06);
+        margin-bottom: .75rem;
+    }
+
+    .msg-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .btn-sm-outline {
+        padding: 5px 12px;
+        border: 1px solid rgba(200, 241, 53, .3);
+        border-radius: 8px;
+        background: transparent;
+        color: #c8f135;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all .2s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .btn-sm-outline:hover {
+        background: rgba(200, 241, 53, .1);
+    }
+
+    .btn-sm-danger {
+        padding: 5px 12px;
+        border: 1px solid rgba(255, 92, 92, .3);
+        border-radius: 8px;
+        background: transparent;
+        color: #ff8080;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all .2s;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .btn-sm-danger:hover {
+        background: rgba(255, 92, 92, .1);
+    }
+</style>
+<script>
+    function filterMessages() {
+        const q = document.getElementById('msgSearch').value.toLowerCase();
+        document.querySelectorAll('.msg-row').forEach(row => {
+            row.style.display = row.dataset.text.includes(q) ? '' : 'none';
+        });
+    }
+
+    async function markRead(id) {
+        await fetch(`/contacts/${id}/read`, { method: 'POST' });
+        const row = document.getElementById(`msg-${id}`);
+        row.classList.remove('msg-unread');
+        const badge = row.querySelector('.msg-badge');
+        if (badge) badge.remove();
+        const btn = row.querySelector('.btn-sm-outline[onclick*="markRead"]');
+        if (btn) btn.remove();
+    }
+
+    async function deleteMsg(id) {
+        if (!confirm('Delete this message?')) return;
+        await fetch(`/contacts/${id}/delete`, { method: 'POST' });
+        const row = document.getElementById(`msg-${id}`);
+        row.style.transition = 'opacity .4s, max-height .5s';
+        row.style.opacity = '0';
+        setTimeout(() => row.remove(), 500);
+    }
+</script>
+{% endblock %}

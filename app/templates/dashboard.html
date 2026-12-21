@@ -1,0 +1,407 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}<i class="bi bi-speedometer2 me-2"></i>Dashboard{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="bento-grid">
+
+    <!-- ═══════ ROW 1: KPI STATS ════
+     ════════════════════════════ -->
+
+    <div class="bento ba-brand hero-stat b-col-3">
+        <div class="bento-inner">
+            <div class="stat-icon-wrap"><i class="bi bi-people-fill"></i></div>
+            <div class="stat-number brand" id="statStudents">{{ total_students }}</div>
+            <div class="stat-lbl">Total Students</div>
+            <div class="stat-sub viv"><i class="bi bi-building"></i> {{ unique_departments }} departments</div>
+        </div>
+    </div>
+
+    <div class="bento ba-green b-col-3">
+        <div class="bento-inner">
+            <div class="stat-icon-wrap si-green"><i class="bi bi-calendar-check-fill"></i></div>
+            <div class="stat-number" id="statToday">{{ today_scans }}</div>
+            <div class="stat-lbl">Today's Scans</div>
+            <div class="stat-sub pos"><i class="bi bi-arrow-up"></i> {{ week_scans }} this week</div>
+        </div>
+    </div>
+
+    <div class="bento ba-blue b-col-3">
+        <div class="bento-inner">
+            <div class="stat-icon-wrap si-blue"><i class="bi bi-database-fill"></i></div>
+            <div class="stat-number" id="statTotal">{{ total_scans }}</div>
+            <div class="stat-lbl">Total Records</div>
+            <div class="stat-sub neu"><i class="bi bi-calendar3"></i> {{ month_scans }} this month</div>
+        </div>
+    </div>
+
+    <div class="bento ba-purple b-col-3">
+        <div class="bento-inner">
+            <div class="stat-icon-wrap si-purple"><i class="bi bi-broadcast-pin"></i></div>
+            <div class="stat-number">{{ active_sessions_count }}</div>
+            <div class="stat-lbl">Active Sessions</div>
+            <div class="stat-sub neu"><i class="bi bi-layers"></i> {{ total_sessions }} all time</div>
+        </div>
+    </div>
+
+    <!-- ═══════ ROW 2: WEEKLY TREND + LEADERBOARD + QUICK ACTIONS -->
+
+    <div class="bento b-col-7 h-300">
+        <div class="bento-inner">
+            <div class="cell-header">
+                <div class="cell-title"><i class="bi bi-graph-up-arrow"></i> Weekly Trend</div>
+                <span class="cell-badge">7 days</span>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="chartWeeklyTrend"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="bento b-col-3 h-300">
+        <div class="bento-inner">
+            <div class="cell-header">
+                <div class="cell-title"><i class="bi bi-trophy-fill"></i> Leaderboard</div>
+            </div>
+            <div class="scroll-y fill-available">
+                {% if top_students %}
+                {% for s in top_students %}
+                <div class="lb-item">
+                    <div
+                        class="lb-rank {% if loop.index == 1 %}rank-1{% elif loop.index == 2 %}rank-2{% elif loop.index == 3 %}rank-3{% else %}rank-n{% endif %}">
+                        {{ loop.index }}</div>
+                    <div class="lb-info">
+                        <div class="lb-name">{{ s.name }}</div>
+                        <div class="lb-meta">{{ s.department }}</div>
+                    </div>
+                    <div class="lb-count">{{ s.attendance_count }}</div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="text-center py-4" style="color:var(--muted);font-size:.8rem;">
+                    <i class="bi bi-inbox" style="font-size:1.5rem;display:block;margin-bottom:.5rem;"></i>No data yet
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="bento b-col-2 h-300">
+        <div class="bento-inner">
+            <div class="cell-header">
+                <div class="cell-title"><i class="bi bi-lightning-fill"></i> Quick</div>
+            </div>
+            <a href="{{ url_for('admin.students') }}" class="qa-btn">
+                <i class="bi bi-person-plus-fill" style="color:var(--brand);"></i> Add Student
+            </a>
+            <a href="{{ url_for('admin.sessions') }}" class="qa-btn">
+                <i class="bi bi-play-circle-fill" style="color:var(--d-green);"></i> Sessions
+            </a>
+            <a href="{{ url_for('api.export_csv') }}" class="qa-btn">
+                <i class="bi bi-download" style="color:var(--d-blue);"></i> Export CSV
+            </a>
+            <a href="{{ url_for('admin.nexera') }}" class="qa-btn">
+                <i class="bi bi-cpu-fill" style="color:var(--d-purple);"></i> NEXERA AI
+            </a>
+        </div>
+    </div>
+
+    <!-- ═══════ ROW 3: SUBJECT BAR + DEPT DOUGHNUT ═══════════════ -->
+
+    <div class="bento b-col-7 h-270">
+        <div class="bento-inner">
+            <div class="cell-header">
+                <div class="cell-title"><i class="bi bi-bar-chart-fill"></i> By Subject</div>
+                <span class="cell-badge">{{ subject_counts|length }} subjects</span>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="chartSubjects"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="bento b-col-5 h-270">
+        <div class="bento-inner">
+            <div class="cell-header">
+                <div class="cell-title"><i class="bi bi-pie-chart-fill"></i> By Department</div>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="chartDepts"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════ ROW 4: MONTHLY + MINI STATS + ACTIVITY ════════════ -->
+
+    <div class="bento b-col-5 h-240">
+        <div class="bento-inner">
+            <div class="cell-header header-compact">
+                <div class="cell-title"><i class="bi bi-calendar-month"></i> Monthly</div>
+            </div>
+            <div class="chart-wrap sm">
+                <canvas id="chartMonthlyTrend"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="bento b-col-3 h-240">
+        <div class="bento-inner mini-stack">
+            <div class="mini-stat">
+                <div class="mini-stat-lbl">Professors</div>
+                <div class="mini-stat-val">{{ total_professors }}</div>
+            </div>
+            <div class="mini-stat">
+                <div class="mini-stat-lbl">Avg / Student</div>
+                <div class="mini-stat-val" style="color:var(--brand);">{{ avg_attendance }}</div>
+            </div>
+            <div class="mini-stat">
+                <div class="mini-stat-lbl">This Month</div>
+                <div class="mini-stat-val" style="color:var(--d-blue);">{{ month_scans }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="bento b-col-4 h-240">
+        <div class="bento-inner">
+            <div class="cell-header header-compact">
+                <div class="cell-title"><i class="bi bi-clock-history"></i> Recent Activity</div>
+            </div>
+            <div class="act-list">
+                {% if recent %}
+                {% for r in recent[:10] %}
+                <div class="act-item">
+                    <div class="act-dot"><i class="bi bi-person-check-fill"></i></div>
+                    <div>
+                        <div class="act-text"><strong>{{ r.student.name }}</strong> → {{ r.subject }}</div>
+                        <div class="act-time">{{ r.timestamp.strftime('%d %b, %I:%M %p') }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="text-center py-4" style="color:var(--muted);font-size:.8rem;">
+                    <i class="bi bi-inbox" style="font-size:1.5rem;display:block;margin-bottom:.5rem;"></i>No recent
+                    activity
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════ ROW 5: LIVE FEED (full width) ═════════════════════ -->
+
+    <div class="bento b-col-12">
+        <div class="bento-inner bento-footer-pad">
+            <div class="cell-header">
+                <div class="cell-title"><i class="bi bi-activity"></i> Live Attendance Feed</div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <span class="live-badge">LIVE</span>
+                    <span class="countdown-chip">Refresh in <span id="countdown">5</span>s</span>
+                </div>
+            </div>
+            <div class="live-table-wrap">
+                <table class="bento-table" id="liveTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Student</th>
+                            <th>Academic No.</th>
+                            <th>Department</th>
+                            <th>Subject</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="liveBody">
+                        {% for r in recent %}
+                        <tr>
+                            <td class="muted">{{ r.id }}</td>
+                            <td><strong>{{ r.student.name }}</strong></td>
+                            <td class="muted">{{ r.student.academic_number }}</td>
+                            <td><span class="dept-pill">{{ r.student.department }}</span></td>
+                            <td>{{ r.subject }}</td>
+                            <td class="muted">{{ r.timestamp.strftime('%d %b, %H:%M') }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-3" style="color:var(--muted);">No records yet</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script id="dashboard-data" type="application/json">
+{
+    "weekly": {{ weekly_trend | tojson | safe }},
+    "monthly": {{ monthly_trend | tojson | safe }},
+    "dept": [
+        {% for d in dept_counts %}{"label": {{ d[0] | tojson }}, "count": {{ d[1] }} }{% if not loop.last %},{% endif %}{% endfor %}
+    ],
+    "subject": [
+        {% for s in subject_counts %}{"label": {{ s[0] | tojson }}, "count": {{ s[1] }} }{% if not loop.last %},{% endif %}{% endfor %}
+    ]
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    (function () {
+        "use strict";
+
+        var rawText = document.getElementById('dashboard-data').textContent;
+        if (!rawText) return;
+        var rawData = JSON.parse(rawText);
+
+        var TOOLTIP_CFG = {
+            backgroundColor: 'rgba(8,8,12,0.92)',
+            titleColor: '#c8f135',
+            bodyColor: 'rgba(255,255,255,0.85)',
+            borderColor: 'rgba(200,241,53,0.3)',
+            borderWidth: 1,
+            padding: 10,
+            titleFont: { size: 11, weight: '700' },
+            bodyFont: { size: 11 },
+            cornerRadius: 8
+        };
+
+        var SCALE_Y = {
+            beginAtZero: true,
+            grid: { color: 'rgba(255,255,255,0.06)' },
+            ticks: { color: 'rgba(255,255,255,0.45)', font: { size: 10 } },
+            border: { color: 'transparent' }
+        };
+
+        var SCALE_X = {
+            grid: { display: false },
+            ticks: { color: 'rgba(255,255,255,0.45)', font: { size: 10 } },
+            border: { color: 'transparent' }
+        };
+
+        // Weekly Trend
+        var weeklyEl = document.getElementById('chartWeeklyTrend');
+        if (weeklyEl && rawData.weekly) {
+            new Chart(weeklyEl, {
+                type: 'line',
+                data: {
+                    labels: rawData.weekly.map(function (d) { return d.date; }),
+                    datasets: [{
+                        data: rawData.weekly.map(function (d) { return d.count; }),
+                        borderColor: '#c8f135',
+                        backgroundColor: 'rgba(200,241,53,0.12)',
+                        tension: 0.42,
+                        fill: true,
+                        borderWidth: 2.5,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#c8f135',
+                        pointBorderColor: '#0a0a0e',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: TOOLTIP_CFG },
+                    scales: { y: SCALE_Y, x: SCALE_X }
+                }
+            });
+        }
+
+        // Subject Bar
+        var palette = ['#c8f135', '#60a5fa', '#c084fc', '#4ade80', '#f87171', '#fb923c', '#34d399', '#facc15'];
+        var subjEl = document.getElementById('chartSubjects');
+        if (subjEl && rawData.subject && rawData.subject.length > 0) {
+            var subjectData = rawData.subject.map(function (s) { return { label: s.label, count: s.count }; });
+            new Chart(subjEl, {
+                type: 'bar',
+                data: {
+                    labels: subjectData.map(function (d) {
+                        var label = (d && d.label != null) ? String(d.label) : '';
+                        return label.length > 18 ? label.slice(0, 17) + '\u2026' : label;
+                    }),
+                    datasets: [{
+                        data: subjectData.map(function (d) { return d.count; }),
+                        backgroundColor: subjectData.map(function (_, i) { return palette[i % palette.length] + '90'; }),
+                        borderColor: subjectData.map(function (_, i) { return palette[i % palette.length]; }),
+                        borderWidth: 2,
+                        borderRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: TOOLTIP_CFG },
+                    scales: { y: SCALE_Y, x: SCALE_X }
+                }
+            });
+        }
+
+        // Department Doughnut
+        var piePalette = ['#c8f135', '#60a5fa', '#c084fc', '#4ade80', '#f87171', '#fb923c'];
+        var deptEl = document.getElementById('chartDepts');
+        if (deptEl && rawData.dept && rawData.dept.length > 0) {
+            var deptData = rawData.dept.map(function (d) { return { label: d.label, count: d.count }; });
+            new Chart(deptEl, {
+                type: 'doughnut',
+                data: {
+                    labels: deptData.map(function (d) { return d.label; }),
+                    datasets: [{
+                        data: deptData.map(function (d) { return d.count; }),
+                        backgroundColor: piePalette.map(function (c) { return c + 'b0'; }),
+                        borderColor: piePalette,
+                        borderWidth: 2,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '62%',
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'bottom',
+                            labels: { color: 'rgba(255,255,255,0.6)', font: { size: 10 }, padding: 12, boxWidth: 10, boxHeight: 10 }
+                        },
+                        tooltip: TOOLTIP_CFG
+                    }
+                }
+            });
+        }
+
+        // Monthly Bar
+        var monthlyEl = document.getElementById('chartMonthlyTrend');
+        var monthlyData = (rawData && rawData.monthly) ? rawData.monthly : null;
+        if (monthlyEl && monthlyData && monthlyData.length > 0) {
+            new Chart(monthlyEl, {
+                type: 'bar',
+                data: {
+                    labels: monthlyData.map(function (d) { return d.month; }),
+                    datasets: [{
+                        data: monthlyData.map(function (d) { return d.count; }),
+                        backgroundColor: 'rgba(96,165,250,0.55)',
+                        borderColor: '#60a5fa',
+                        borderWidth: 2,
+                        borderRadius: 7
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false }, tooltip: TOOLTIP_CFG },
+                    scales: { y: SCALE_Y, x: SCALE_X }
+                }
+            });
+        }
+
+    }());
+</script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

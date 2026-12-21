@@ -1,0 +1,537 @@
+{% extends "student_base.html" %}
+
+{% block title %}My Attendance — NEXERA AI{% endblock %}
+
+{% block topbar_title %}
+<i class="bi bi-calendar-check-fill" style="color:var(--brand);margin-right:8px;"></i>My Attendance
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, var(--surface) 0%, rgba(255, 255, 255, 0.04) 100%);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        animation: fadeInUp 0.6s ease-out backwards;
+    }
+
+    .stat-card:nth-child(1) { animation-delay: 0.1s; }
+    .stat-card:nth-child(2) { animation-delay: 0.2s; }
+    .stat-card:nth-child(3) { animation-delay: 0.3s; }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--brand) 0%, transparent 100%);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .stat-card:hover {
+        border-color: var(--border-brand);
+        transform: translateY(-4px);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(200, 241, 53, 0.2);
+    }
+
+    .stat-card:hover::before {
+        opacity: 1;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, var(--brand-dim) 0%, rgba(200, 241, 53, 0.15) 100%);
+        border: 1.5px solid var(--border-brand);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--brand);
+        font-size: 20px;
+        flex-shrink: 0;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 12px rgba(200, 241, 53, 0.15);
+    }
+
+    .stat-card:hover .stat-icon {
+        transform: scale(1.1) rotate(5deg);
+        box-shadow: 0 6px 20px rgba(200, 241, 53, 0.25);
+    }
+
+    .stat-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        margin-bottom: 2px;
+    }
+
+    .stat-value {
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 1.75rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, var(--text) 0%, var(--brand) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        line-height: 1;
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover .stat-value {
+        transform: scale(1.05);
+    }
+
+    .stat-value span {
+        font-size: 13.5px;
+        color: var(--text-dim);
+        font-weight: 500;
+        -webkit-text-fill-color: var(--text-dim);
+    }
+
+    .table-card {
+        background: linear-gradient(135deg, var(--surface) 0%, rgba(255, 255, 255, 0.04) 100%);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        animation: fadeInUp 0.6s ease-out 0.2s backwards;
+    }
+
+    .table-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .table-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .table-title i {
+        color: var(--brand);
+        font-size: 16px;
+    }
+
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+    }
+
+    .badge-info {
+        background: linear-gradient(135deg, rgba(200, 241, 53, 0.15) 0%, rgba(200, 241, 53, 0.1) 100%);
+        color: var(--brand);
+        border: 1px solid var(--border-brand);
+        box-shadow: 0 2px 8px rgba(200, 241, 53, 0.15);
+        margin-left: 10px;
+    }
+
+    .search-box {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .search-box i {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        font-size: 14px;
+        transition: all 0.3s ease;
+        z-index: 1;
+    }
+
+    .search-box:focus-within i {
+        color: var(--brand);
+        transform: translateY(-50%) scale(1.1);
+    }
+
+    .search-box input {
+        background: linear-gradient(135deg, var(--surface2) 0%, rgba(255, 255, 255, 0.04) 100%);
+        border: 1.5px solid var(--border);
+        border-radius: 12px;
+        padding: 10px 14px 10px 36px;
+        color: var(--text);
+        font-size: 13.5px;
+        font-family: 'Inter', sans-serif;
+        font-weight: 500;
+        outline: none;
+        width: 220px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .search-box input::placeholder {
+        color: var(--text-muted);
+    }
+
+    .search-box input:focus {
+        border-color: var(--border-brand);
+        box-shadow: 0 0 0 3px rgba(200, 241, 53, 0.1);
+        background: rgba(255, 255, 255, 0.06);
+        width: 260px;
+    }
+
+    .att-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 13.5px;
+    }
+
+    .att-table th {
+        padding: 1rem 1.25rem;
+        text-align: left;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: var(--text);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        border-bottom: 2px solid var(--border);
+        background: rgba(255, 255, 255, 0.02);
+        position: sticky;
+        top: 0;
+        z-index: 2;
+    }
+
+    .att-table td {
+        padding: 1.125rem 1.25rem;
+        border-bottom: 1px solid var(--border);
+        color: var(--text-dim);
+        transition: all 0.2s ease;
+    }
+
+    .att-table tbody tr {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .att-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .att-table tbody tr:hover {
+        background: linear-gradient(90deg, var(--brand-dim) 0%, rgba(200, 241, 53, 0.08) 100%);
+        transform: translateX(4px);
+        box-shadow: -4px 0 12px rgba(200, 241, 53, 0.15);
+    }
+
+    .att-table tbody tr:hover td {
+        color: var(--text);
+    }
+
+    .badge-type {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 11.5px;
+        font-weight: 600;
+        background: linear-gradient(135deg, var(--brand-soft) 0%, rgba(200, 241, 53, 0.12) 100%);
+        color: var(--brand);
+        border: 1px solid var(--border-brand);
+        box-shadow: 0 2px 8px rgba(200, 241, 53, 0.15);
+        transition: all 0.3s ease;
+    }
+
+    .badge-type:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba(200, 241, 53, 0.25);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: var(--text-muted);
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    .empty-state i {
+        font-size: 3.5rem;
+        margin-bottom: 1rem;
+        color: var(--text-muted);
+        opacity: 0.5;
+        animation: float 3s ease-in-out infinite;
+    }
+
+    .empty-state p {
+        font-size: 15px;
+        font-weight: 500;
+    }
+
+    @keyframes float {
+        0%, 100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    /* Subject counts section */
+    .subject-counts-card {
+        background: linear-gradient(135deg, var(--surface) 0%, rgba(255, 255, 255, 0.04) 100%);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        margin-bottom: 1.5rem;
+        animation: fadeInUp 0.6s ease-out 0.15s backwards;
+    }
+
+    .subject-counts-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 1rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .subject-counts-title i {
+        color: var(--brand);
+        font-size: 16px;
+    }
+
+    .subject-counts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 0.75rem;
+    }
+
+    .subject-count-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.875rem 1rem;
+        background: linear-gradient(135deg, var(--surface2) 0%, rgba(255, 255, 255, 0.04) 100%);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .subject-count-item:hover {
+        border-color: var(--border-brand);
+        background: linear-gradient(135deg, var(--brand-dim) 0%, rgba(200, 241, 53, 0.08) 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(200, 241, 53, 0.15);
+    }
+
+    .subject-count-name {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+    }
+
+    .subject-count-name i {
+        color: var(--brand);
+        font-size: 14px;
+    }
+
+    .subject-count-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 36px;
+        height: 28px;
+        padding: 0 10px;
+        background: linear-gradient(135deg, var(--brand-soft) 0%, rgba(200, 241, 53, 0.15) 100%);
+        border: 1px solid var(--border-brand);
+        border-radius: 14px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--brand);
+        box-shadow: 0 2px 8px rgba(200, 241, 53, 0.15);
+    }
+
+    .subject-count-item:hover .subject-count-badge {
+        transform: scale(1.1);
+        box-shadow: 0 4px 12px rgba(200, 241, 53, 0.25);
+    }
+
+    @media (max-width: 768px) {
+        .stats-row {
+            grid-template-columns: 1fr;
+        }
+
+        .subject-counts-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .search-box input {
+            width: 180px;
+        }
+
+        .search-box input:focus {
+            width: 200px;
+        }
+
+        .table-header {
+            flex-direction: column;
+            gap: 1rem;
+            align-items: stretch;
+        }
+
+        .search-box {
+            width: 100%;
+        }
+
+        .search-box input {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Stats -->
+<div class="stats-row">
+    <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-check2-circle"></i></div>
+        <div>
+            <div class="stat-label">Total Sessions</div>
+            <div class="stat-value">{{ records|length }} <span>sessions</span></div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-book-fill"></i></div>
+        <div>
+            <div class="stat-label">Subjects Attended</div>
+            <div class="stat-value">{{ subjects_count }} <span>subjects</span></div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-building"></i></div>
+        <div>
+            <div class="stat-label">Department</div>
+            <div class="stat-value" style="font-size:1rem; color:var(--brand);">{{ current_user.department }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Subject Counts -->
+{% if student_subjects %}
+<div class="subject-counts-card">
+    <div class="subject-counts-title">
+        <i class="bi bi-bar-chart-fill"></i>
+        <span>Attendance by Subject</span>
+    </div>
+    <div class="subject-counts-grid">
+        {% for subject in student_subjects %}
+        <div class="subject-count-item">
+            <div class="subject-count-name">
+                <i class="bi bi-book-fill"></i>
+                <span>{{ subject }}</span>
+            </div>
+            <span class="subject-count-badge">{{ subject_counts[subject] }} {{ 'time' if subject_counts[subject] == 1 else 'times' }}</span>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Attendance table -->
+<div class="table-card">
+    <div class="table-header">
+        <div class="table-title">
+            <i class="bi bi-table"></i> 
+            <span>Attendance History</span>
+            <span class="badge badge-info">{{ records|length }} records</span>
+        </div>
+        <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input type="text" id="attSearch" placeholder="Search subject, date…" oninput="filterTable()" />
+        </div>
+    </div>
+
+    {% if records %}
+    <table class="att-table" id="attTable">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Subject</th>
+                <th>Type</th>
+                <th>Date &amp; Time</th>
+            </tr>
+        </thead>
+        <tbody id="attBody">
+            {% for r in records %}
+            <tr>
+                <td style="color:var(--text-muted);">{{ loop.index }}</td>
+                <td style="color:var(--text); font-weight:500;">{{ r.subject }}</td>
+                <td><span class="badge-type"><i class="bi bi-broadcast-pin"></i>{{ r.session_type or '—' }}</span></td>
+                <td>{{ r.timestamp.strftime('%d %b %Y, %I:%M %p') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <i class="bi bi-calendar-x"></i>
+        <p>No attendance records found yet.<br>Your scanned sessions will appear here.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function filterTable() {
+        const q = document.getElementById('attSearch').value.toLowerCase();
+        document.querySelectorAll('#attBody tr').forEach(row => {
+            row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+        });
+    }
+</script>
+{% endblock %}
+

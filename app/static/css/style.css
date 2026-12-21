@@ -1,0 +1,2783 @@
+/* ================================================================
+   01. CSS CUSTOM PROPERTIES (DESIGN TOKENS) — NEXERA THEME
+   ================================================================ */
+:root {
+    /* --- Backgrounds --- */
+    --bg-root: #080a05;
+    --bg-primary: #0a0d06;
+    --bg-secondary: #0d1008;
+    --bg-tertiary: #12160a;
+    --bg-card: rgba(193, 227, 40, 0.035);
+    --bg-card-hover: rgba(193, 227, 40, 0.065);
+    --bg-glass: rgba(10, 13, 6, 0.80);
+
+    /* --- Borders --- */
+    --border: rgba(193, 227, 40, 0.12);
+    --border-hover: rgba(193, 227, 40, 0.28);
+    --border-active: rgba(193, 227, 40, 0.60);
+
+    /* --- Accent Colors (NEXERA lime + black) --- */
+    --accent: #c1e328;
+    --accent-dim: rgba(193, 227, 40, 0.15);
+    --accent-glow: rgba(193, 227, 40, 0.35);
+    --accent-2: #8fb81a;
+    /* darker lime  */
+    --accent-2-dim: rgba(143, 184, 26, 0.15);
+    --accent-purple: #d4f54e;
+    /* bright lime-yellow highlight */
+    --accent-green: #c1e328;
+    /* same as accent for live dots */
+    --accent-red: #ff4d6d;
+    --accent-orange: #ff9f43;
+
+    /* --- Text --- */
+    --text-primary: #eaf5c0;
+    --text-secondary: #9db85a;
+    --text-muted: #4a5a20;
+    --text-accent: var(--accent);
+
+    /* --- Glow Shadows (lime glow) --- */
+    --glow-sm: 0 0 10px rgba(193, 227, 40, 0.30);
+    --glow-md: 0 0 22px rgba(193, 227, 40, 0.40), 0 0 6px rgba(193, 227, 40, 0.22);
+    --glow-lg: 0 0 40px rgba(193, 227, 40, 0.45), 0 0 12px rgba(193, 227, 40, 0.28);
+    --shadow-card: 0 4px 32px rgba(0, 0, 0, 0.70), 0 1px 0 rgba(193, 227, 40, 0.04);
+    --shadow-float: 0 16px 48px rgba(0, 0, 0, 0.75);
+
+    /* --- Dimensions --- */
+    --sidebar-w: 260px;
+    --sidebar-w-collapsed: 68px;
+    --topbar-h: 62px;
+
+    /* --- Radii --- */
+    --radius-sm: 8px;
+    --radius: 14px;
+    --radius-lg: 20px;
+    --radius-xl: 28px;
+    --radius-pill: 999px;
+
+    /* --- Transitions --- */
+    --t: 0.3s ease;
+    --t-slow: 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --t-bounce: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    /* --- Grid gap base --- */
+    --gap: 24px;
+}
+
+
+/* ================================================================
+   02. BASE RESET & GLOBAL STYLES
+   ================================================================ */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+    font-size: 14px;
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-root);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    overflow-x: hidden;
+    /* subtle grid overlay for cyber feel */
+    background-image:
+        linear-gradient(rgba(0, 212, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 212, 255, 0.018) 1px, transparent 1px);
+    background-size: 40px 40px;
+    animation: fadeInPage 0.4s ease both;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+/* Util */
+.fw-500 {
+    font-weight: 500;
+}
+
+.fw-600 {
+    font-weight: 600;
+}
+
+.fw-700 {
+    font-weight: 700;
+}
+
+.text-accent {
+    color: var(--accent);
+}
+
+.text-muted-c {
+    color: var(--text-muted);
+}
+
+
+/* ================================================================
+   03. SCROLLBAR
+   ================================================================ */
+::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(0, 212, 255, 0.18);
+    border-radius: var(--radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 212, 255, 0.38);
+}
+
+
+/* ================================================================
+   04. PAGE TRANSITION / ENTRANCE ANIMATIONS
+   ================================================================ */
+@keyframes fadeInPage {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-18px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes scaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.94);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(40px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes glowPulse {
+
+    0%,
+    100% {
+        box-shadow: var(--glow-sm);
+    }
+
+    50% {
+        box-shadow: var(--glow-md);
+    }
+}
+
+@keyframes scanLine {
+    0% {
+        top: 0;
+        opacity: 0.5;
+    }
+
+    100% {
+        top: 100%;
+        opacity: 0;
+    }
+}
+
+@keyframes spinnerRotate {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ================================================================
+   05. KEYFRAME HELPERS — pulse dot
+   ================================================================ */
+@keyframes liveRing {
+
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.3;
+        transform: scale(0.65);
+    }
+}
+
+
+/* ================================================================
+   06. SIDEBAR
+   ================================================================ */
+.sidebar {
+    position: fixed;
+    inset-block: 0;
+    left: 0;
+    width: var(--sidebar-w);
+    height: 100vh;
+    background: linear-gradient(180deg,
+            rgba(5, 7, 3, 0.99) 0%,
+            rgba(3, 5, 2, 0.99) 100%);
+    border-right: 1px solid var(--border);
+    backdrop-filter: blur(20px);
+    display: flex;
+    flex-direction: column;
+    z-index: 1000;
+    overflow: hidden;
+    transition: width var(--t-slow);
+
+    /* NEXERA accent strip */
+    box-shadow: inset -1px 0 0 var(--border), 4px 0 32px rgba(0, 0, 0, 0.8);
+}
+
+/* Collapsed state */
+.sidebar.collapsed {
+    width: var(--sidebar-w-collapsed);
+}
+
+.sidebar.collapsed .brand-logo-full,
+.sidebar.collapsed .nav-label,
+.sidebar.collapsed .sidebar-link span,
+.sidebar.collapsed .sidebar-footer-text {
+    opacity: 0;
+    width: 0;
+    overflow: hidden;
+}
+
+.sidebar.collapsed .sidebar-link {
+    justify-content: center;
+    padding-inline: 0;
+}
+
+/* Scan-line decoration */
+.sidebar::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    animation: scanLine 4s linear infinite;
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+/* ── Brand ── */
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 22px 18px 20px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+/* NEXERA logo images in sidebar brand */
+.brand-logo-icon {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+    flex-shrink: 0;
+    border-radius: 10px;
+    /* keep the lime green visible on dark bg - the asset has a lime bg */
+    border: 1.5px solid rgba(193, 227, 40, 0.25);
+    box-shadow: var(--glow-sm);
+    animation: glowPulse 3s ease-in-out infinite;
+}
+
+/* NEXERA text wordmark next to icon */
+.brand-text-nexera {
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    white-space: nowrap;
+    transition: opacity var(--t), width var(--t);
+    text-shadow: var(--glow-sm);
+}
+
+.sidebar.collapsed .brand-text-nexera {
+    opacity: 0;
+    width: 0;
+    overflow: hidden;
+}
+
+/* ── Nav list ── */
+.sidebar-nav {
+    list-style: none;
+    padding: 16px 10px;
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.nav-label {
+    font-size: 9.5px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 10px 10px 5px;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: opacity var(--t), width var(--t);
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-weight: 500;
+    font-size: 13px;
+    white-space: nowrap;
+    transition: all var(--t);
+    border: 1px solid transparent;
+    margin-bottom: 3px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Hover shine sweep */
+.sidebar-link::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.05), transparent);
+    transition: left 0.5s ease;
+}
+
+.sidebar-link:hover::before {
+    left: 100%;
+}
+
+.sidebar-link i {
+    font-size: 1.05rem;
+    flex-shrink: 0;
+    transition: color var(--t), transform var(--t);
+}
+
+.sidebar-link:hover {
+    background: rgba(0, 212, 255, 0.07);
+    color: var(--text-primary);
+    border-color: var(--border);
+    transform: translateX(2px);
+}
+
+.sidebar-link:hover i {
+    color: var(--accent);
+    transform: scale(1.1);
+}
+
+.sidebar-link.active {
+    background: linear-gradient(135deg,
+            rgba(0, 212, 255, 0.12),
+            rgba(79, 142, 247, 0.08));
+    color: var(--accent);
+    border-color: var(--border-active);
+    box-shadow: var(--glow-sm), inset 0 0 12px rgba(0, 212, 255, 0.06);
+}
+
+.sidebar-link.active i {
+    color: var(--accent);
+}
+
+/* Active left indicator bar */
+.sidebar-link.active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 20%;
+    bottom: 20%;
+    width: 3px;
+    background: var(--accent);
+    border-radius: 0 3px 3px 0;
+    box-shadow: var(--glow-sm);
+}
+
+/* ── Footer ── */
+.sidebar-footer {
+    padding: 14px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.sidebar-footer i {
+    color: var(--accent);
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.sidebar-footer-text {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+    transition: opacity var(--t), width var(--t);
+}
+
+
+/* ================================================================
+   07. MAIN WRAPPER & LAYOUT
+   ================================================================ */
+.main-wrapper {
+    margin-left: var(--sidebar-w);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: margin-left var(--t-slow);
+}
+
+.main-wrapper.expanded {
+    margin-left: var(--sidebar-w-collapsed);
+}
+
+.page-content {
+    padding: var(--gap);
+    flex: 1;
+    animation: fadeInUp 0.45s ease both;
+}
+
+.flash-container {
+    padding: 12px var(--gap) 0;
+}
+
+
+/* ================================================================
+   08. TOPBAR (STICKY HEADER)
+   ================================================================ */
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    height: var(--topbar-h);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 var(--gap);
+    background: rgba(8, 13, 26, 0.82);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(0, 212, 255, 0.06);
+}
+
+.topbar-toggle {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 22px;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: var(--radius-sm);
+    transition: all var(--t);
+    line-height: 1;
+}
+
+.topbar-toggle:hover {
+    color: var(--accent);
+    background: var(--accent-dim);
+    box-shadow: var(--glow-sm);
+}
+
+.topbar-title {
+    flex: 1;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: 0.3px;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+/* Live badge */
+.live-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent-green);
+}
+
+.live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent-green);
+    box-shadow: 0 0 6px var(--accent-green);
+    animation: liveRing 1.6s ease-in-out infinite;
+}
+
+.topbar-user {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    transition: all var(--t);
+}
+
+.topbar-user:hover {
+    border-color: var(--border-hover);
+    color: var(--text-primary);
+    background: var(--accent-dim);
+}
+
+.topbar-user i {
+    color: var(--accent);
+}
+
+/* Refresh badge (dashboard) */
+.badge-refresh {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--accent-green);
+    background: rgba(16, 255, 200, 0.08);
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(16, 255, 200, 0.2);
+}
+
+
+/* ================================================================
+   09. STAT / DASHBOARD CARDS
+   ================================================================ */
+.stat-card {
+    position: relative;
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    cursor: default;
+    transition: transform var(--t), box-shadow var(--t), border-color var(--t);
+    animation: scaleIn 0.5s ease both;
+}
+
+/* Animated noise texture overlay */
+.stat-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    border-radius: inherit;
+}
+
+/* Glow orb top-right */
+.stat-card::after {
+    content: '';
+    position: absolute;
+    top: -30%;
+    right: -15%;
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    filter: blur(30px);
+    opacity: 0.18;
+    pointer-events: none;
+    transition: opacity var(--t);
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-hover);
+}
+
+.stat-card:hover::after {
+    opacity: 0.32;
+}
+
+/* Colour variants */
+.stat-blue {
+    background: linear-gradient(135deg, rgba(0, 212, 255, 0.07) 0%, rgba(0, 212, 255, 0.02) 100%);
+}
+
+.stat-blue::after {
+    background: var(--accent);
+}
+
+.stat-blue:hover {
+    box-shadow: 0 8px 30px rgba(0, 212, 255, 0.22), inset 0 0 20px rgba(0, 212, 255, 0.04);
+}
+
+.stat-green {
+    background: linear-gradient(135deg, rgba(16, 255, 200, 0.07) 0%, rgba(16, 255, 200, 0.02) 100%);
+}
+
+.stat-green::after {
+    background: var(--accent-green);
+}
+
+.stat-green:hover {
+    box-shadow: 0 8px 30px rgba(16, 255, 200, 0.22), inset 0 0 20px rgba(16, 255, 200, 0.04);
+}
+
+.stat-purple {
+    background: linear-gradient(135deg, rgba(167, 139, 250, 0.09) 0%, rgba(167, 139, 250, 0.02) 100%);
+}
+
+.stat-purple::after {
+    background: var(--accent-purple);
+}
+
+.stat-purple:hover {
+    box-shadow: 0 8px 30px rgba(167, 139, 250, 0.22), inset 0 0 20px rgba(167, 139, 250, 0.04);
+}
+
+/* Card icon */
+.stat-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    transition: transform var(--t-bounce);
+}
+
+.stat-card:hover .stat-icon {
+    transform: scale(1.1) rotate(-5deg);
+}
+
+.stat-blue .stat-icon {
+    color: var(--accent);
+    box-shadow: 0 0 14px rgba(0, 212, 255, 0.3);
+}
+
+.stat-green .stat-icon {
+    color: var(--accent-green);
+    box-shadow: 0 0 14px rgba(16, 255, 200, 0.3);
+}
+
+.stat-purple .stat-icon {
+    color: var(--accent-purple);
+    box-shadow: 0 0 14px rgba(167, 139, 250, 0.3);
+}
+
+.stat-label {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 1.8px;
+    color: var(--text-muted);
+    font-weight: 700;
+}
+
+.stat-value {
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1;
+    margin-top: 5px;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, var(--text-primary) 60%, var(--text-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    transition: all var(--t);
+}
+
+
+/* ================================================================
+   10. GLASSMORPHISM CARDS (glass-card)
+   ================================================================ */
+.glass-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    transition: border-color var(--t), box-shadow var(--t);
+    animation: fadeInUp 0.5s ease both;
+}
+
+.glass-card:hover {
+    border-color: var(--border-hover);
+    box-shadow: var(--shadow-card), 0 0 24px rgba(0, 212, 255, 0.06);
+}
+
+.glass-card-header {
+    padding: 14px 20px;
+    font-weight: 700;
+    font-size: 12.5px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+}
+
+.glass-card-header i {
+    color: var(--accent);
+}
+
+/* Neon underline on header */
+.glass-card-header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 20px;
+    width: 40px;
+    height: 1px;
+    background: var(--accent);
+    box-shadow: var(--glow-sm);
+    border-radius: var(--radius-pill);
+}
+
+.glass-modal {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+}
+
+
+/* ================================================================
+   11. DATA TABLES
+   ================================================================ */
+.table-responsive {
+    overflow-x: auto;
+    border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+/* Sticky header */
+.data-table thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+}
+
+.data-table thead tr {
+    background: rgba(0, 212, 255, 0.045);
+}
+
+.data-table th {
+    padding: 12px 16px;
+    font-weight: 700;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.data-table td {
+    padding: 11px 16px;
+    border-bottom: 1px solid rgba(0, 212, 255, 0.04);
+    vertical-align: middle;
+    color: var(--text-primary);
+    transition: background var(--t);
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.data-table tbody tr {
+    transition: background var(--t), box-shadow var(--t);
+}
+
+.data-table tbody tr:hover {
+    background: rgba(0, 212, 255, 0.045);
+    box-shadow: inset 2px 0 0 var(--accent);
+}
+
+/* New-row highlight (JS-added) */
+.data-table tbody tr.new-row {
+    animation: fadeInLeft 0.4s ease both;
+    background: rgba(0, 212, 255, 0.07);
+}
+
+/* UID code chip */
+.uid-code {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 11px;
+    background: rgba(0, 212, 255, 0.08);
+    color: var(--accent);
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(0, 212, 255, 0.18);
+    letter-spacing: 1.5px;
+    transition: box-shadow var(--t);
+}
+
+.uid-code:hover {
+    box-shadow: var(--glow-sm);
+}
+
+/* Department badge */
+.dept-badge {
+    font-size: 10.5px;
+    background: rgba(167, 139, 250, 0.1);
+    color: var(--accent-purple);
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    white-space: nowrap;
+    border: 1px solid rgba(167, 139, 250, 0.2);
+}
+
+
+/* ================================================================
+   12. BUTTONS
+   ================================================================ */
+
+/* ── Primary gradient button ── */
+.btn-primary-custom {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #040d1f;
+    border: none;
+    padding: 9px 20px;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    font-size: 12.5px;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all var(--t);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(0, 212, 255, 0.3);
+}
+
+/* Shine sweep */
+.btn-primary-custom::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 60px;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+    transition: left 0.5s ease;
+}
+
+.btn-primary-custom:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: var(--glow-md);
+}
+
+.btn-primary-custom:hover::after {
+    left: 150%;
+}
+
+.btn-primary-custom:active {
+    transform: scale(0.97);
+}
+
+.btn-primary-custom:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Loading spinner overlay */
+.btn-primary-custom.loading {
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.btn-primary-custom.loading::before {
+    content: '';
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(0, 0, 0, 0.3);
+    border-top-color: #040d1f;
+    border-radius: 50%;
+    animation: spinnerRotate 0.6s linear infinite;
+    margin-right: 6px;
+}
+
+/* ── Danger small button ── */
+.btn-danger-sm {
+    background: rgba(255, 77, 109, 0.1);
+    color: var(--accent-red);
+    border: 1px solid rgba(255, 77, 109, 0.2);
+    padding: 5px 11px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 13px;
+    transition: all var(--t);
+}
+
+.btn-danger-sm:hover {
+    background: rgba(255, 77, 109, 0.22);
+    border-color: rgba(255, 77, 109, 0.5);
+    box-shadow: 0 0 12px rgba(255, 77, 109, 0.3);
+    transform: scale(1.08);
+}
+
+.btn-danger-sm:active {
+    transform: scale(0.95);
+}
+
+/* ── Login button ── */
+.btn-login {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #040d1f;
+    border: none;
+    padding: 13px;
+    border-radius: 11px;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 8px;
+    transition: all var(--t);
+    box-shadow: 0 4px 22px rgba(0, 212, 255, 0.35);
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-login::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), transparent);
+    opacity: 0;
+    transition: opacity var(--t);
+}
+
+.btn-login:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--glow-lg);
+}
+
+.btn-login:hover::before {
+    opacity: 1;
+}
+
+.btn-login:active {
+    transform: scale(0.98);
+}
+
+
+/* ================================================================
+   13. FORMS & INPUTS
+   ================================================================ */
+.form-label-custom {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 7px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: color var(--t);
+}
+
+/* Focus — parent highlights label */
+.mb-3:focus-within .form-label-custom {
+    color: var(--accent);
+}
+
+.custom-input {
+    background: rgba(0, 212, 255, 0.04) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-sm) !important;
+    color: var(--text-primary) !important;
+    font-size: 13px !important;
+    padding: 9px 14px !important;
+    width: 100%;
+    transition: border-color var(--t), box-shadow var(--t), background var(--t) !important;
+    outline: none;
+}
+
+.custom-input::placeholder {
+    color: var(--text-muted) !important;
+}
+
+.custom-input:focus {
+    border-color: var(--accent) !important;
+    background: rgba(0, 212, 255, 0.07) !important;
+    box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.12), var(--glow-sm) !important;
+}
+
+/* Success state */
+.custom-input.is-valid {
+    border-color: var(--accent-green) !important;
+}
+
+/* Error state  */
+.custom-input.is-invalid {
+    border-color: var(--accent-red) !important;
+}
+
+.custom-input option {
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+}
+
+/* ── Form group spacing ── */
+.form-group-custom {
+    margin-bottom: 20px;
+}
+
+/* ── Small helper text ── */
+small.text-muted {
+    color: var(--text-muted) !important;
+    font-size: 11px;
+    margin-top: 4px;
+    display: block;
+}
+
+
+/* ================================================================
+   14. CHARTS SECTION
+   ================================================================ */
+canvas {
+    padding: 18px 20px 22px;
+    opacity: 0;
+    animation: scaleIn 0.7s ease 0.3s forwards;
+}
+
+/* Chart card hover */
+.glass-card:has(canvas):hover {
+    box-shadow: var(--shadow-card), 0 0 30px rgba(0, 212, 255, 0.08);
+}
+
+
+/* ================================================================
+   15. PROGRESS BARS
+   ================================================================ */
+.progress-bar-custom {
+    height: 7px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    border-radius: var(--radius-pill);
+    box-shadow: 0 0 8px rgba(0, 212, 255, 0.5);
+    transition: width 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Shimmer on the bar */
+.progress-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -50%;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    animation: scanLine 1.8s ease-in-out infinite;
+}
+
+
+/* ================================================================
+   16. BADGES & TAGS
+   ================================================================ */
+.badge-status-success {
+    background: rgba(16, 255, 200, 0.1);
+    color: var(--accent-green);
+    border: 1px solid rgba(16, 255, 200, 0.2);
+    padding: 2px 9px;
+    border-radius: var(--radius-pill);
+    font-size: 10.5px;
+    font-weight: 700;
+}
+
+.badge-status-error {
+    background: rgba(255, 77, 109, 0.1);
+    color: var(--accent-red);
+    border: 1px solid rgba(255, 77, 109, 0.2);
+    padding: 2px 9px;
+    border-radius: var(--radius-pill);
+    font-size: 10.5px;
+    font-weight: 700;
+}
+
+
+/* ================================================================
+   17. ALERTS & TOAST NOTIFICATIONS
+   ================================================================ */
+
+/* Bootstrap alert overrides */
+.alert {
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid;
+    animation: slideInRight 0.35s ease both;
+    backdrop-filter: blur(10px);
+}
+
+.alert-success {
+    background: rgba(16, 255, 200, 0.08);
+    border-color: rgba(16, 255, 200, 0.25);
+    color: var(--accent-green);
+}
+
+.alert-danger {
+    background: rgba(255, 77, 109, 0.08);
+    border-color: rgba(255, 77, 109, 0.25);
+    color: var(--accent-red);
+}
+
+.alert-warning {
+    background: rgba(255, 159, 67, 0.08);
+    border-color: rgba(255, 159, 67, 0.25);
+    color: var(--accent-orange);
+}
+
+.alert-info {
+    background: rgba(0, 212, 255, 0.08);
+    border-color: rgba(0, 212, 255, 0.25);
+    color: var(--accent);
+}
+
+.alert-sm {
+    font-size: 12px;
+    padding: 8px 14px;
+}
+
+/* Toast - Centered on screen */
+.toast-container,
+.toast-container.position-fixed,
+div.toast-container {
+    z-index: 1060 !important;
+    pointer-events: none !important;
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    padding: 0 !important;
+    bottom: auto !important;
+    right: auto !important;
+    width: auto !important;
+    margin: 0 !important;
+}
+
+/* Override Bootstrap's default toast positioning */
+.toast-container.bottom-0,
+.toast-container.end-0,
+.toast-container[style*="bottom"],
+.toast-container[style*="right"] {
+    bottom: auto !important;
+    right: auto !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+}
+
+#appToast {
+    backdrop-filter: blur(14px);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-active);
+    box-shadow: var(--glow-md);
+    animation: toastCenterIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+    pointer-events: auto !important;
+    z-index: 1061 !important;
+    min-width: 320px;
+    max-width: 90vw;
+    margin: 0 !important;
+}
+
+@keyframes toastCenterIn {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.text-bg-success {
+    background: rgba(16, 255, 200, 0.15) !important;
+    color: var(--accent-green) !important;
+    border-color: rgba(16, 255, 200, 0.35) !important;
+}
+
+.text-bg-danger {
+    background: rgba(255, 77, 109, 0.15) !important;
+    color: var(--accent-red) !important;
+    border-color: rgba(255, 77, 109, 0.35) !important;
+}
+
+.text-bg-warning {
+    background: rgba(255, 159, 67, 0.15) !important;
+    color: var(--accent-orange) !important;
+    border-color: rgba(255, 159, 67, 0.35) !important;
+}
+
+
+/* ================================================================
+   18. MODAL
+   ================================================================ */
+
+/*
+ * Bootstrap's backdrop (z-index 1040) can appear above the modal dialog
+ * (z-index 1055) when other elements use backdrop-filter / transform,
+ * because those create new stacking contexts. We pin the values explicitly.
+ */
+.modal-backdrop {
+    z-index: 1040 !important;
+    background: rgba(2, 6, 18, 0.82) !important;
+}
+
+/* Ensure toast appears above modal backdrop */
+.modal-backdrop.show~.toast-container,
+body:has(.modal-backdrop.show) .toast-container {
+    z-index: 1060 !important;
+}
+
+body:has(.modal-backdrop.show) #appToast {
+    z-index: 1061 !important;
+    pointer-events: auto !important;
+}
+
+/* Prevent body scroll lock when toast is showing */
+body:has(#appToast.show):not(:has(.modal.show)) {
+    overflow: auto !important;
+    padding-right: 0 !important;
+}
+
+/* Hide backdrop when toast is showing and no modal is open */
+body:has(#appToast.show):not(:has(.modal.show)) .modal-backdrop {
+    display: none !important;
+}
+
+.modal {
+    z-index: 1055 !important;
+}
+
+.modal-dialog {
+    z-index: 1056 !important;
+    position: relative;
+}
+
+.modal-content.glass-modal {
+    background: rgba(8, 16, 38, 0.96);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border-active);
+    border-radius: var(--radius);
+    box-shadow: var(--glow-md), var(--shadow-float);
+    color: var(--text-primary);
+    animation: scaleIn 0.3s var(--t-bounce) both;
+    position: relative;
+    /* ensure it sits in its own stacking context */
+    z-index: 1;
+}
+
+.modal-header.border-0 .modal-title {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+
+/* ================================================================
+   19. LOGIN PAGE
+   ================================================================ */
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background:
+        radial-gradient(ellipse 80% 60% at 20% 25%, rgba(0, 212, 255, 0.07), transparent),
+        radial-gradient(ellipse 60% 50% at 80% 75%, rgba(79, 142, 247, 0.07), transparent),
+        radial-gradient(ellipse 50% 50% at 50% 50%, rgba(167, 139, 250, 0.04), transparent),
+        var(--bg-root);
+    /* full-page grid */
+    background-image:
+        radial-gradient(ellipse 80% 60% at 20% 25%, rgba(0, 212, 255, 0.07), transparent),
+        radial-gradient(ellipse 60% 50% at 80% 75%, rgba(79, 142, 247, 0.07), transparent),
+        linear-gradient(rgba(0, 212, 255, 0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 212, 255, 0.015) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+}
+
+.login-card {
+    background: rgba(10, 18, 38, 0.88);
+    border: 1px solid var(--border-active);
+    border-radius: var(--radius-xl);
+    padding: 42px 38px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: var(--glow-md), var(--shadow-float);
+    backdrop-filter: blur(20px);
+    animation: scaleIn 0.5s var(--t-bounce) both;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Card scan-line deco */
+.login-card::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    animation: scanLine 3s linear infinite;
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.login-logo {
+    text-align: center;
+    margin-bottom: 34px;
+}
+
+.logo-circle {
+    width: 68px;
+    height: 68px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    margin: 0 auto 18px;
+    box-shadow: var(--glow-md);
+    animation: glowPulse 2.5s ease-in-out infinite;
+    color: #040d1f;
+}
+
+.login-title {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 6px;
+}
+
+.login-sub {
+    color: var(--text-muted);
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.login-hint {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 11px;
+    margin-top: 22px;
+    letter-spacing: 0.5px;
+}
+
+.login-hint i {
+    color: var(--accent);
+}
+
+/* Login input overrides */
+.login-form .custom-input {
+    background: rgba(0, 212, 255, 0.03) !important;
+}
+
+/* ── Feature labels above input ── */
+.login-form label {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-muted);
+    margin-bottom: 7px;
+    transition: color var(--t);
+}
+
+.login-form .form-group-custom:focus-within label {
+    color: var(--accent);
+}
+
+
+/* ================================================================
+   19b. MOBILE SIDEBAR BACKDROP
+   ================================================================ */
+.sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 18, 0.7);
+    z-index: 999;
+    backdrop-filter: blur(2px);
+    opacity: 0;
+    transition: opacity var(--t);
+}
+
+.sidebar-backdrop.active {
+    display: block;
+    opacity: 1;
+}
+
+
+/* ================================================================
+   20. RESPONSIVE / MOBILE
+   ================================================================ */
+
+/* ── Tablet (md) ── */
+@media (max-width: 992px) {
+    :root {
+        --sidebar-w: var(--sidebar-w-collapsed);
+    }
+
+    .sidebar .brand-text,
+    .sidebar .nav-label,
+    .sidebar-link span,
+    .sidebar-footer-text {
+        display: none;
+    }
+
+    .sidebar-link {
+        justify-content: center;
+        padding-inline: 0;
+    }
+
+    .main-wrapper {
+        margin-left: var(--sidebar-w-collapsed);
+    }
+
+    .stat-value {
+        font-size: 28px;
+    }
+}
+
+/* ── Mobile (sm) ── */
+@media (max-width: 768px) {
+    :root {
+        --gap: 14px;
+    }
+
+    .sidebar {
+        transform: translateX(-100%);
+        transition: transform var(--t-slow), width var(--t-slow);
+        width: var(--sidebar-w);
+        box-shadow: var(--shadow-float);
+    }
+
+    .sidebar.mobile-open {
+        transform: translateX(0);
+        width: var(--sidebar-w);
+    }
+
+    .sidebar.mobile-open .brand-text,
+    .sidebar.mobile-open .nav-label,
+    .sidebar.mobile-open .sidebar-link span,
+    .sidebar.mobile-open .sidebar-footer-text {
+        display: inherit;
+        opacity: 1;
+        width: auto;
+    }
+
+    .sidebar.mobile-open .sidebar-link {
+        justify-content: flex-start;
+    }
+
+    .main-wrapper {
+        margin-left: 0 !important;
+    }
+
+    .topbar {
+        padding: 0 14px;
+    }
+
+    .page-content {
+        padding: 14px;
+    }
+
+    .stat-card {
+        padding: 16px 18px;
+    }
+
+    .stat-value {
+        font-size: 24px;
+    }
+
+    .stat-icon {
+        width: 42px;
+        height: 42px;
+        font-size: 18px;
+    }
+
+    .login-card {
+        padding: 28px 22px;
+    }
+
+    .login-title {
+        font-size: 21px;
+    }
+}
+
+/* ── Touch targets (accessibility) ── */
+@media (hover: none) {
+
+    .sidebar-link,
+    .btn-primary-custom,
+    .btn-danger-sm,
+    .btn-login {
+        min-height: 44px;
+    }
+}
+
+
+/* ================================================================
+   21. nexera AI SIDEBAR NAV LINK
+   ================================================================ */
+.nexera-nav-link {
+    color: var(--accent) !important;
+    font-weight: 700;
+}
+
+.nexera-nav-link i {
+    color: var(--accent) !important;
+}
+
+.nexera-nav-link:hover {
+    background: linear-gradient(135deg, rgba(0, 212, 255, 0.12), rgba(79, 142, 247, 0.08));
+    border-color: var(--border-active);
+    box-shadow: var(--glow-sm);
+}
+
+
+/* ================================================================
+   22. nexera AI CHAT PAGE
+   ================================================================ */
+
+/* ── Page layout ── */
+.nexera-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: var(--gap);
+    height: calc(100vh - var(--topbar-h) - 40px);
+    /* Taller layout */
+    margin-top: -10px;
+    /* Pull up slightly */
+    animation: scaleIn 0.6s var(--t-bounce) forwards;
+}
+
+/* ── Left quick-prompt sidebar ── */
+.nexera-sidebar {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+}
+
+/* Sidebar Glass Card */
+.nexera-sidebar .glass-card {
+    background: rgba(8, 13, 26, 0.4);
+    border: 1px solid rgba(0, 212, 255, 0.1);
+    backdrop-filter: blur(12px);
+    border-radius: var(--radius-xl);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+/* ── Right main panel ── */
+.nexera-main {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+}
+
+/* Main Chat Container - Ultimate Premium Glass */
+.nexera-chat-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    background: linear-gradient(145deg, rgba(16, 26, 48, 0.6) 0%, rgba(6, 10, 20, 0.8) 100%);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: var(--radius-xl);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    position: relative;
+}
+
+/* Add a subtle glow behind the chat card */
+.nexera-chat-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at top right, rgba(0, 212, 255, 0.05), transparent 40%),
+        radial-gradient(circle at bottom left, rgba(167, 139, 250, 0.05), transparent 40%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Ensure content sits above the glow */
+.nexera-chat-card>* {
+    position: relative;
+    z-index: 1;
+}
+
+.quick-prompts {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+/* Quick Prompt Buttons - High End */
+.quick-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    backdrop-filter: blur(4px);
+    line-height: 1.4;
+}
+
+.quick-btn i {
+    color: var(--accent);
+    font-size: 16px;
+    flex-shrink: 0;
+    transition: transform 0.3s ease;
+}
+
+.quick-btn:hover {
+    background: rgba(0, 212, 255, 0.06);
+    border-color: rgba(0, 212, 255, 0.2);
+    color: var(--text-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.quick-btn:hover i {
+    transform: translateX(4px);
+}
+
+.quick-btn:active {
+    transform: translateY(1px);
+}
+
+.nexera-status {
+    padding: 14px 20px;
+    font-size: 12px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: none !important;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    background: rgba(0, 0, 0, 0.2);
+    border-top: 1px solid rgba(255, 255, 255, 0.03) !important;
+}
+
+/* Real-time pulsing green dot */
+#statusDot {
+    animation: glowPulse 2s infinite;
+    text-shadow: 0 0 10px var(--accent-green);
+}
+
+/* Chat Header */
+.nexera-chat-card .glass-card-header {
+    background: rgba(0, 0, 0, 0.3);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    padding: 18px 24px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.btn-clear {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    font-family: inherit;
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.btn-clear:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.btn-clear:active {
+    transform: scale(0.95);
+}
+
+#clearBtn:hover {
+    background: rgba(255, 77, 109, 0.15);
+    border-color: rgba(255, 77, 109, 0.3);
+    color: var(--accent-red);
+}
+
+/* ── Message window (scrollable) ── */
+.chat-window {
+    flex: 1;
+    overflow-y: auto;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    scroll-behavior: smooth;
+}
+
+/* Custom scrollbar for chat */
+.chat-window::-webkit-scrollbar {
+    width: 6px;
+}
+
+.chat-window::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.chat-window::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+}
+
+/* ── Individual message ── */
+.msg {
+    display: flex;
+    align-items: flex-end;
+    /* Align to bottom for modern chat feel */
+    gap: 16px;
+    animation: fadeInUp 0.4s var(--t-bounce) both;
+    max-width: 85%;
+}
+
+.msg-user {
+    flex-direction: row-reverse;
+    align-self: flex-end;
+}
+
+.msg-nexera {
+    align-self: flex-start;
+}
+
+/* Avatars */
+.msg-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    color: #040d1f;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.msg-nexera .msg-avatar {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    box-shadow: 0 4px 15px rgba(0, 212, 255, 0.3);
+}
+
+.msg-user .user-avatar {
+    background: linear-gradient(135deg, var(--accent-purple), #c084fc);
+    box-shadow: 0 4px 15px rgba(167, 139, 250, 0.3);
+    color: #fff;
+}
+
+/* Bubbles - Premium sleek design */
+.msg-bubble {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 20px;
+    padding: 16px 20px;
+    position: relative;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+/* Tail tweaks */
+.msg-nexera .msg-bubble {
+    border-bottom-left-radius: 4px;
+    background: linear-gradient(145deg, rgba(0, 212, 255, 0.05) 0%, rgba(0, 212, 255, 0.01) 100%);
+    border-color: rgba(0, 212, 255, 0.15);
+}
+
+.msg-user .msg-bubble {
+    border-bottom-right-radius: 4px;
+    background: linear-gradient(145deg, rgba(167, 139, 250, 0.08) 0%, rgba(167, 139, 250, 0.02) 100%);
+    border-color: rgba(167, 139, 250, 0.2);
+    text-align: left;
+    /* Keep left aligned within the right-sided bubble */
+}
+
+/* Hover effect on bubbles */
+.msg-bubble:hover {
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.msg-user .msg-bubble:hover {
+    background: rgba(167, 139, 250, 0.1);
+}
+
+.msg-nexera .msg-bubble:hover {
+    background: rgba(0, 212, 255, 0.08);
+}
+
+.msg-name {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+    color: var(--accent);
+}
+
+.msg-user .msg-name {
+    color: var(--accent-purple);
+    display: none;
+    /* Cleaner to hide user name since they know who they are */
+}
+
+.msg-text {
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: var(--text-primary);
+    word-break: break-word;
+    font-weight: 400;
+}
+
+.msg-text strong {
+    font-weight: 700;
+    color: #fff;
+}
+
+.msg-text pre {
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 12px 0 0;
+    overflow-x: auto;
+    font-size: 13px;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.msg-text code {
+    background: rgba(0, 212, 255, 0.15);
+    color: var(--accent);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 13.5px;
+    font-family: 'Courier New', Courier, monospace;
+}
+
+.msg-text ul {
+    padding-left: 20px;
+    margin: 8px 0;
+}
+
+.msg-text li {
+    margin-bottom: 6px;
+}
+
+.msg-time {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 10px;
+    letter-spacing: 0.5px;
+    opacity: 0.7;
+    text-align: right;
+}
+
+/* ── Typing dots animation ── */
+@keyframes typingBounce {
+
+    0%,
+    80%,
+    100% {
+        transform: translateY(0);
+        opacity: 0.3;
+        box-shadow: none;
+    }
+
+    40% {
+        transform: translateY(-8px);
+        opacity: 1;
+        box-shadow: 0 4px 10px rgba(0, 212, 255, 0.6);
+    }
+}
+
+.typing-dots {
+    display: flex;
+    gap: 6px;
+    padding: 8px 4px;
+}
+
+.typing-dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: typingBounce 1.4s ease-in-out infinite;
+}
+
+.typing-dots span:nth-child(2) {
+    animation-delay: 0.2s;
+    background: var(--accent-2);
+}
+
+.typing-dots span:nth-child(3) {
+    animation-delay: 0.4s;
+    background: var(--accent);
+}
+
+/* ── Floating Input Bar - Ultimate Sleek ── */
+.chat-input-bar {
+    margin: 0 30px 24px 30px;
+    padding: 12px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    background: rgba(4, 9, 20, 0.7);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 28px;
+    /* High-pill shape */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    transition: border-color var(--t), box-shadow var(--t);
+    position: relative;
+    z-index: 10;
+}
+
+/* Glow on focus */
+.chat-input-bar:focus-within {
+    border-color: rgba(0, 212, 255, 0.3);
+    box-shadow: 0 10px 40px rgba(0, 212, 255, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.chat-textarea {
+    flex: 1;
+    resize: none;
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-family: inherit;
+    font-size: 15px;
+    padding: 10px 14px;
+    line-height: 1.5;
+    max-height: 140px;
+    overflow-y: auto;
+    font-weight: 400;
+}
+
+.chat-textarea:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+.chat-textarea::placeholder {
+    color: rgba(255, 255, 255, 0.3);
+    font-weight: 300;
+}
+
+/* Custom scrollbar for textarea */
+.chat-textarea::-webkit-scrollbar {
+    width: 4px;
+}
+
+.chat-textarea::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+}
+
+.btn-send {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border: none;
+    color: #040d1f;
+    font-size: 18px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s cubic-bezier(0.3, 2, 0.4, 1);
+    /* Bouncy */
+    box-shadow: 0 4px 15px rgba(0, 212, 255, 0.4);
+    margin-bottom: 2px;
+}
+
+.btn-send:hover:not(:disabled) {
+    transform: scale(1.1);
+    box-shadow: 0 6px 20px rgba(0, 212, 255, 0.6);
+}
+
+.btn-send:active:not(:disabled) {
+    transform: scale(0.95);
+}
+
+.btn-send:disabled {
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.3);
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ── Mic / Voice button (Inside Chat) ── */
+.btn-mic {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-secondary);
+    font-size: 18px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s cubic-bezier(0.3, 2, 0.4, 1);
+    margin-bottom: 2px;
+}
+
+.btn-mic:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.2);
+    transform: scale(1.1);
+}
+
+.btn-mic.recording,
+.btn-mic.mic-active {
+    background: rgba(16, 255, 200, 0.2);
+    color: var(--accent-green);
+    border-color: var(--accent-green);
+    box-shadow: 0 0 15px rgba(16, 255, 200, 0.4);
+    animation: glowPulse 2s infinite;
+}
+
+@keyframes micPulse {
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba(255, 77, 109, 0.45);
+    }
+
+    50% {
+        box-shadow: 0 0 0 8px rgba(255, 77, 109, 0);
+    }
+}
+
+/* ── Voice transcription status strip ── */
+.voice-status {
+    padding: 6px 16px;
+    font-size: 12px;
+    color: var(--accent);
+    background: rgba(193, 227, 40, 0.06);
+    border-top: 1px solid rgba(193, 227, 40, 0.14);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    animation: fadeInUp 0.2s ease both;
+}
+
+
+@media (max-width: 900px) {
+    .nexera-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+    }
+
+    .nexera-sidebar {
+        display: none;
+    }
+
+    .nexera-chat-card {
+        min-height: calc(100vh - var(--topbar-h) - 80px);
+    }
+}
+
+
+/* ================================================================
+   23. SESSION MANAGEMENT
+   ================================================================ */
+
+/* ── Active session banner ── */
+.active-session-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    border: 1px solid rgba(16, 255, 200, 0.35);
+    background: rgba(16, 255, 200, 0.06);
+    margin-bottom: 12px;
+    animation: fadeInUp 0.3s ease both;
+}
+
+.active-pulse {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent-green);
+    box-shadow: 0 0 10px var(--accent-green);
+    animation: liveRing 1.6s ease-in-out infinite;
+    flex-shrink: 0;
+}
+
+.active-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.active-label {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent-green);
+}
+
+.active-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.btn-end-session {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--accent-red);
+    background: rgba(255, 77, 109, 0.10);
+    color: var(--accent-red);
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all var(--t);
+    flex-shrink: 0;
+}
+
+.btn-end-session:hover {
+    background: var(--accent-red);
+    color: #fff;
+    box-shadow: 0 0 16px rgba(255, 77, 109, 0.35);
+}
+
+/* ── Session type radio buttons ── */
+.session-type-group {
+    display: flex;
+    gap: 10px;
+}
+
+.session-type-option {
+    flex: 1;
+    cursor: pointer;
+}
+
+.session-type-option input[type="radio"] {
+    display: none;
+}
+
+.session-type-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+    transition: all var(--t);
+}
+
+.session-type-option input[type="radio"]:checked+.session-type-label {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0, 212, 255, 0.08);
+    box-shadow: var(--glow-sm);
+}
+
+.session-type-label:hover {
+    border-color: var(--border-hover);
+    color: var(--text-primary);
+}
+
+/* ── Session badges ── */
+.session-type-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+}
+
+.badge-lecture {
+    background: rgba(0, 212, 255, 0.10);
+    color: var(--accent);
+    border: 1px solid rgba(0, 212, 255, 0.25);
+}
+
+.badge-section {
+    background: rgba(167, 139, 250, 0.10);
+    color: var(--accent-purple);
+    border: 1px solid rgba(167, 139, 250, 0.25);
+}
+
+.status-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--accent-green);
+    font-weight: 600;
+    font-size: 12px;
+}
+
+.live-dot-sm {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent-green);
+    box-shadow: 0 0 6px var(--accent-green);
+    animation: liveRing 1.6s ease-in-out infinite;
+}
+
+.status-ended {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.scan-count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(0, 212, 255, 0.10);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid rgba(0, 212, 255, 0.20);
+}
+
+/* Card body padding for sessions form */
+.card-body-custom {
+    padding: 16px 20px;
+}
+
+/* Search input (small, for table headers) */
+.search-sm {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 12px;
+    font-family: inherit;
+    padding: 5px 12px;
+    width: 180px;
+    transition: all var(--t);
+}
+
+.search-sm:focus {
+    outline: none;
+    border-color: var(--border-active);
+    box-shadow: var(--glow-sm);
+    background: rgba(0, 212, 255, 0.03);
+}
+
+.search-sm::placeholder {
+    color: var(--text-muted);
+}
+
+
+/* ================================================================
+   24. SITE FOOTER
+   ================================================================ */
+.site-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 24px;
+    position: fixed;
+    bottom: 0;
+    left: var(--sidebar-w);
+    right: 0;
+    border-top: 1px solid var(--border);
+    background: rgba(8, 13, 26, 0.92);
+    backdrop-filter: blur(12px);
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.3px;
+    z-index: 10;
+}
+
+/* Prevent footer from covering the bottom of page content */
+.page-content {
+    padding-bottom: 46px;
+}
+
+.footer-copy {
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.footer-sep {
+    opacity: 0.35;
+}
+
+.footer-dev {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.footer-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color var(--t), text-shadow var(--t);
+    position: relative;
+}
+
+.footer-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 0;
+    height: 1px;
+    background: var(--accent);
+    transition: width var(--t);
+}
+
+.footer-link:hover::after {
+    width: 100%;
+}
+
+.footer-link:hover {
+    color: #fff;
+    text-shadow: var(--glow-sm);
+}
+
+.footer-heart {
+    color: var(--accent-red);
+    font-size: 13px;
+    animation: heartbeat 1.8s ease-in-out infinite;
+}
+
+@keyframes heartbeat {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    14% {
+        transform: scale(1.25);
+    }
+
+    28% {
+        transform: scale(1);
+    }
+
+    42% {
+        transform: scale(1.15);
+    }
+
+    70% {
+        transform: scale(1);
+    }
+}
+
+
+/* ================================================================
+   25. NEXERA LOGIN LOGO
+   ================================================================ */
+.login-logo-img {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    border-radius: var(--radius);
+    margin-bottom: 10px;
+    box-shadow: var(--glow-md);
+    animation: glowPulse 3s ease-in-out infinite;
+}
+
+.login-brand-text {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    text-shadow: var(--glow-md);
+    margin-bottom: 4px;
+}
+
+/* Override login-page background for NEXERA theme */
+.login-page {
+    background: radial-gradient(ellipse at 50% 0%,
+            rgba(193, 227, 40, 0.07) 0%,
+            transparent 60%),
+        var(--bg-root);
+}
+
+.login-card {
+    background: rgba(12, 16, 8, 0.92);
+    border-color: rgba(193, 227, 40, 0.18);
+}
+
+
+/* ================================================================
+   26. VOICE LISTENING OVERLAY (ChatGPT-style)
+   ================================================================ */
+
+.voice-overlay {
+    position: absolute;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(0);
+    width: 200px;
+    height: 240px;
+    border-radius: 20px;
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    opacity: 1;
+    pointer-events: auto;
+    transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    visibility: visible;
+    background: rgba(12, 16, 8, 0.95);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(193, 227, 40, 0.25);
+}
+
+.voice-overlay[aria-hidden="true"] {
+    opacity: 0;
+    transform: translateX(-50%) translateY(20px) scale(0.95);
+    pointer-events: none;
+    visibility: hidden;
+}
+
+.vo-stage {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+    padding: 15px;
+}
+
+/* ── Glowing central orb ── */
+.vo-orb {
+    position: relative;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #e6ff66, var(--accent) 60%, rgba(193, 227, 40, 0.4));
+    box-shadow: 0 0 15px rgba(193, 227, 40, 0.5), inset 0 0 10px rgba(255, 255, 255, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    animation: orbFloat 4s ease-in-out infinite, orbGlow 2s alternate infinite;
+}
+
+.vo-orb-icon {
+    font-size: 20px;
+    color: #080a05;
+}
+
+@keyframes orbFloat {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+@keyframes orbGlow {
+    from {
+        box-shadow: 0 0 15px rgba(193, 227, 40, 0.4), inset 0 0 10px rgba(255, 255, 255, 0.3);
+    }
+
+    to {
+        box-shadow: 0 0 25px rgba(193, 227, 40, 0.8), inset 0 0 10px rgba(255, 255, 255, 0.7);
+        filter: brightness(1.2);
+    }
+}
+
+/* ── Radiating pulse rings ── */
+.vo-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--accent);
+    opacity: 0;
+    z-index: 1;
+}
+
+.voice-overlay:not([aria-hidden="true"]) .vo-ring-1 {
+    animation: ripple 2.5s linear infinite 0s;
+}
+
+.voice-overlay:not([aria-hidden="true"]) .vo-ring-2 {
+    animation: ripple 2.5s linear infinite 0.8s;
+}
+
+.voice-overlay:not([aria-hidden="true"]) .vo-ring-3 {
+    animation: ripple 2.5s linear infinite 1.6s;
+}
+
+@keyframes ripple {
+    0% {
+        width: 48px;
+        height: 48px;
+        opacity: 0.8;
+        border-width: 1.5px;
+    }
+
+    100% {
+        width: 140px;
+        height: 140px;
+        opacity: 0;
+        border-width: 0;
+    }
+}
+
+/* ── Soundwave bars ── */
+.vo-bars {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 16px;
+    margin-top: 15px;
+}
+
+.vo-bar {
+    width: 3px;
+    height: 4px;
+    background: var(--accent);
+    border-radius: 2px;
+    animation: waveBar 1s ease-in-out infinite alternate;
+    animation-delay: var(--d);
+}
+
+@keyframes waveBar {
+    0% {
+        height: 4px;
+        opacity: 0.5;
+    }
+
+    100% {
+        height: 14px;
+        opacity: 1;
+        box-shadow: 0 0 6px var(--accent);
+    }
+}
+
+/* ── Text ── */
+.vo-label {
+    margin-top: 10px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.vo-transcript {
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 300;
+    color: #fff;
+    max-width: 90%;
+    min-height: 36px;
+    line-height: 1.3;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* ── Stop Button ── */
+.vo-stop-btn {
+    margin-top: 12px;
+    background: rgba(255, 77, 109, 0.15);
+    border: 1px solid rgba(255, 77, 109, 0.4);
+    color: #ff4d6d;
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--t);
+    backdrop-filter: blur(4px);
+}
+
+.vo-stop-btn:hover {
+    background: rgba(255, 77, 109, 0.3);
+    border-color: #ff4d6d;
+    box-shadow: 0 0 10px rgba(255, 77, 109, 0.4);
+    transform: scale(1.05);
+}

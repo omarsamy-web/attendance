@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description"
+        content="NEXERA AI Proposal — Transform your institution's attendance management with AI-powered NFC technology." />
+    <title>NEXERA AI Proposal — Transform Your Attendance System</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/nexera_icon.png') }}" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        /* ===========================
+       CSS VARIABLES & RESET
+    =========================== */
+        :root {
+            --brand: #c8f135;
+            --brand-dim: #9ec42a;
+            --brand-glow: rgba(200, 241, 53, 0.35);
+            --brand-glow-soft: rgba(200, 241, 53, 0.12);
+            --brand-dark: rgba(200, 241, 53, 0.08);
+            --bg-primary: #050507;
+            --bg-secondary: #0a0a0f;
+            --bg-card: rgba(255, 255, 255, 0.04);
+            --bg-card-hover: rgba(255, 255, 255, 0.07);
+            --border: rgba(255, 255, 255, 0.08);
+            --border-brand: rgba(200, 241, 53, 0.3);
+            --text-primary: #f0f4f8;
+            --text-secondary: rgba(240, 244, 248, 0.6);
+            --text-muted: rgba(240, 244, 248, 0.35);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* ===========================
+       BACKGROUND EFFECTS
+    =========================== */
+        .bg-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .bg-video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.25;
+            filter: saturate(1.2) contrast(1.05);
+        }
+
+        .bg-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(200, 241, 53, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(200, 241, 53, 0.04) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 40%, transparent 100%);
+        }
+
+        .bg-orb-1 {
+            position: absolute;
+            width: 700px;
+            height: 700px;
+            top: -200px;
+            right: -150px;
+            background: radial-gradient(circle, rgba(200, 241, 53, 0.12) 0%, transparent 70%);
+            animation: orbFloat1 8s ease-in-out infinite;
+        }
+
+        .bg-orb-2 {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            bottom: -100px;
+            left: -100px;
+            background: radial-gradient(circle, rgba(200, 241, 53, 0.07) 0%, transparent 70%);
+            animation: orbFloat2 10s ease-in-out infinite;
+        }
+
+        .bg-orb-3 {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            top: 40%;
+            left: 25%;
+            background: radial-gradient(circle, rgba(200, 241, 53, 0.05) 0%, transparent 70%);
+            animation: orbFloat1 12s ease-in-out infinite reverse;
+        }
+
+        @keyframes orbFloat1 {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate(-30px, 30px) scale(1.05);
+            }
+        }
+
+        @keyframes orbFloat2 {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            50% {
+                transform: translate(20px, -20px) scale(1.08);
+            }
+        }
+
+        /* Floating particles */
+        .particles {
+            position: absolute;
+            inset: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--brand);
+            border-radius: 50%;
+            opacity: 0;
+            animation: particle-rise linear infinite;
+        }
+
+        @keyframes particle-rise {
+            0% {
+                opacity: 0;
+                transform: translateY(0) scale(0);
+            }
+
+            10% {
+                opacity: 0.8;
+            }
+
+            90% {
+                opacity: 0.4;
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-300px) scale(1.5);
+            }
+        }
+
+        /* ===========================
+       NAVBAR
+    =========================== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 0 2rem;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(5, 5, 7, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .navbar.scrolled {
+            background: rgba(5, 5, 7, 0.92);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .nav-logo-glow {
+            height: 36px;
+            width: auto;
+        }
+
+        .beta-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            background: var(--brand-dark);
+            border: 1px solid var(--border-brand);
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: var(--brand);
+            text-transform: uppercase;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            display: inline-block;
+            padding: 6px 14px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .nav-links a.active {
+            color: var(--brand);
+        }
+
+        .nav-cta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-nav {
+            padding: 8px 20px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all 0.25s ease;
+        }
+
+        .btn-nav-outline {
+            border: 1px solid var(--border-brand);
+            color: var(--brand);
+            background: transparent;
+        }
+
+        .btn-nav-outline:hover {
+            background: var(--brand-dark);
+            box-shadow: 0 0 14px var(--brand-glow);
+        }
+
+        .btn-nav-solid {
+            background: var(--brand);
+            color: #050507;
+            border: 1px solid var(--brand);
+        }
+
+        .btn-nav-solid:hover {
+            background: #d4f74a;
+            box-shadow: 0 0 20px var(--brand-glow);
+        }
+
+        /* ===========================
+       HERO SECTION
+    =========================== */
+        .hero {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 120px 5% 80px;
+            text-align: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            background: var(--brand-dark);
+            border: 1px solid var(--border-brand);
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            color: var(--brand);
+            width: fit-content;
+            margin: 0 auto 1.5rem;
+        }
+
+        .hero-tag-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--brand);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--brand);
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+
+            0%,
+            100% {
+                box-shadow: 0 0 8px var(--brand);
+            }
+
+            50% {
+                box-shadow: 0 0 16px var(--brand), 0 0 24px var(--brand-glow);
+            }
+        }
+
+        .hero-headline {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(2.5rem, 5vw, 4.5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-headline span {
+            color: var(--brand);
+            text-shadow: 0 0 30px var(--brand-glow), 0 0 60px rgba(200, 241, 53, 0.2);
+        }
+
+        .hero-desc {
+            font-size: clamp(1rem, 1.5vw, 1.2rem);
+            color: var(--text-secondary);
+            line-height: 1.75;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+        }
+
+        .hero-desc strong {
+            color: var(--text-primary);
+        }
+
+        /* ===========================
+       SECTIONS SHARED
+    =========================== */
+        .section {
+            position: relative;
+            z-index: 1;
+            padding: 6rem 5%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            background: var(--brand-dark);
+            border: 1px solid var(--border-brand);
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--brand);
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            margin-bottom: 1.25rem;
+        }
+
+        .section-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            line-height: 1.15;
+        }
+
+        .section-title span {
+            color: var(--brand);
+        }
+
+        .section-desc {
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        /* ===========================
+       PROPOSAL CARDS
+    =========================== */
+        .proposal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .proposal-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2.5rem 2rem;
+            transition: all .35s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .proposal-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 30% 20%, var(--brand-dark), transparent 70%);
+            opacity: 0;
+            transition: opacity .35s;
+        }
+
+        .proposal-card:hover {
+            border-color: var(--border-brand);
+            transform: translateY(-5px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, .4), 0 0 30px var(--brand-glow-soft);
+        }
+
+        .proposal-card:hover::before {
+            opacity: 1;
+        }
+
+        .proposal-card-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            background: var(--brand-dark);
+            border: 1px solid var(--border-brand);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            font-size: 28px;
+        }
+
+        .proposal-card-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .proposal-card-desc {
+            font-size: 15px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .proposal-card-desc ul {
+            list-style: none;
+            margin-top: 1rem;
+            padding-left: 0;
+        }
+
+        .proposal-card-desc li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            color: var(--text-secondary);
+        }
+
+        .proposal-card-desc li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--brand);
+            font-weight: 700;
+        }
+
+        /* ===========================
+       TIMELINE
+    =========================== */
+        .timeline {
+            position: relative;
+            padding: 2rem 0;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 3rem;
+            position: relative;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 30px;
+            top: 60px;
+            bottom: -3rem;
+            width: 2px;
+            background: var(--border);
+        }
+
+        .timeline-item:last-child::before {
+            display: none;
+        }
+
+        .timeline-number {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--brand-dark);
+            border: 2px solid var(--border-brand);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--brand);
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+        }
+
+        .timeline-content {
+            flex: 1;
+            padding-top: 0.5rem;
+        }
+
+        .timeline-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-desc {
+            font-size: 15px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        /* ===========================
+       STATS GRID
+     =========================== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            transition: all .3s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--border-brand);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .3), 0 0 20px var(--brand-glow-soft);
+        }
+
+        .stat-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--brand);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* ===========================
+       CONTACT SECTION
+     =========================== */
+        #contact {
+            border-top: 1px solid var(--border);
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            align-items: start;
+        }
+
+        .contact-cards-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+
+        .contact-item-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--brand-dark);
+            border: 1px solid var(--border-brand);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: var(--brand);
+        }
+
+        .contact-item-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            margin-bottom: 4px;
+        }
+
+        .contact-item-value {
+            font-size: 15px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .contact-item-value a {
+            color: var(--brand);
+            text-decoration: none;
+            transition: color .2s;
+        }
+
+        .contact-item-value a:hover {
+            color: #d8fc58;
+            text-decoration: underline;
+        }
+
+        .contact-form {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+        }
+
+        .contact-form .cf-field {
+            margin-bottom: 1.1rem;
+        }
+
+        .contact-form label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+        }
+
+        .contact-form input,
+        .contact-form textarea {
+            width: 100%;
+            padding: 11px 14px;
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid rgba(255, 255, 255, .1);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            outline: none;
+            transition: border-color .25s, box-shadow .25s;
+            resize: none;
+        }
+
+        .contact-form input:focus,
+        .contact-form textarea:focus {
+            border-color: var(--brand);
+            box-shadow: 0 0 0 3px rgba(200, 241, 53, .12);
+        }
+
+        .contact-form input::placeholder,
+        .contact-form textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .contact-form .cf-submit {
+            width: 100%;
+            padding: 13px;
+            background: var(--brand);
+            border: none;
+            border-radius: 10px;
+            color: #050507;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .3s;
+            margin-top: .5rem;
+        }
+
+        .contact-form .cf-submit:hover {
+            background: #d8fc58;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(200, 241, 53, .3);
+        }
+
+        /* ===========================
+       BUTTONS
+    =========================== */
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 32px;
+            background: var(--brand);
+            color: #050507;
+            font-size: 15px;
+            font-weight: 700;
+            border-radius: 10px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 30px var(--brand-glow), 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 13px 30px;
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-primary);
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 10px;
+            text-decoration: none;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(200, 241, 53, 0.3);
+            color: var(--brand);
+            transform: translateY(-2px);
+        }
+
+        .cta-section {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            margin-top: 4rem;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+
+        /* ===========================
+       FOOTER
+    =========================== */
+        .site-footer {
+            position: relative;
+            z-index: 1;
+            border-top: 1px solid var(--border);
+            padding: 2.5rem 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .footer-brand img {
+            height: 28px;
+            width: auto;
+        }
+
+        .footer-brand-name {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--brand);
+        }
+
+        .footer-copy {
+            font-size: 13px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .footer-copy a {
+            color: var(--brand);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .footer-copy a:hover {
+            text-decoration: underline;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 1.5rem;
+            list-style: none;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 13px;
+            transition: color .2s;
+        }
+
+        .footer-links a:hover {
+            color: var(--brand);
+        }
+
+        /* ===========================
+       SCANLINE EFFECT
+       =========================== */
+        .scanline {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background: repeating-linear-gradient(0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0, 0, 0, 0.015) 2px,
+                    rgba(0, 0, 0, 0.015) 4px);
+        }
+
+        /* ===========================
+       GLOBAL WRAPPER
+       =========================== */
+        .proposal-shell {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding-bottom: 3rem;
+        }
+
+        /* ===========================
+       RESPONSIVE
+    =========================== */
+        @media (max-width: 900px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero {
+                padding: 100px 5% 60px;
+            }
+
+            .proposal-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .timeline-item {
+                flex-direction: column;
+            }
+
+            .timeline-item::before {
+                display: none;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .site-footer {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Background Canvas -->
+    <div class="bg-canvas" aria-hidden="true">
+        <!-- Background video -->
+        <video class="bg-video" autoplay muted loop playsinline>
+            <source src="{{ url_for('assets_file', filename='ANIMATED GLOW TYPER.mp4') }}" type="video/mp4" />
+        </video>
+        <div class="bg-grid"></div>
+        <div class="bg-orb-1"></div>
+        <div class="bg-orb-2"></div>
+        <div class="bg-orb-3"></div>
+        <div class="particles" id="particles"></div>
+    </div>
+    <div class="scanline" aria-hidden="true"></div>
+
+    <!-- ========================
+       NAVBAR
+  ======================== -->
+    <nav class="navbar" id="navbar" aria-label="Main navigation">
+        <a href="{{ url_for('admin.index') }}" class="nav-brand" aria-label="NEXERA AI Home">
+            <img src="{{ url_for('static', filename='images/NEXERA GLOW.png') }}" alt="NEXERA AI Logo"
+                class="nav-logo-glow" />
+            <span class="beta-badge">Beta</span>
+        </a>
+
+        <ul class="nav-links" role="list">
+            <li><a href="{{ url_for('admin.index') }}">Home</a></li>
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#solution">Solution</a></li>
+            <li><a href="#timeline">Timeline</a></li>
+            <li><a href="#investment">Investment</a></li>
+        </ul>
+
+        <div class="nav-cta">
+            <a href="{{ url_for('admin.login') }}" class="btn-nav btn-nav-outline">Sign In</a>
+            <a href="#contact" class="btn-nav btn-nav-solid">Get Started</a>
+        </div>
+    </nav>
+
+    <div class="proposal-shell">
+        <!-- ========================
+           HERO SECTION
+      ======================== -->
+        <main>
+            <section class="hero" aria-label="Proposal Hero Section">
+                <div class="hero-tag">
+                    <span class="hero-tag-dot" aria-hidden="true"></span>
+                    Official Proposal · NEXERA AI
+                </div>
+
+                <h1 class="hero-headline">
+                    Transform Your Attendance<br />
+                    System with <span>NEXERA AI</span>
+                </h1>
+
+                <p class="hero-desc">
+                    A comprehensive proposal to revolutionize your institution's attendance management through
+                    <strong>AI-powered NFC technology</strong>, real-time analytics, and seamless cloud integration.
+                </p>
+            </section>
+
+            <!-- ========================
+       OVERVIEW SECTION
+    ======================== -->
+            <section class="section" id="overview" aria-label="Overview">
+                <div class="section-header">
+                    <div class="section-tag">The Challenge</div>
+                    <h2 class="section-title">Current <span>Challenges</span></h2>
+                    <p class="section-desc">Traditional attendance systems are inefficient, error-prone, and
+                        time-consuming.
+                        Here's what institutions face today:</p>
+                </div>
+                <div class="proposal-grid">
+                    <div class="proposal-card">
+                        <div class="proposal-card-icon">⏱️</div>
+                        <div class="proposal-card-title">Time-Consuming</div>
+                        <div class="proposal-card-desc">
+                            Manual roll calls waste valuable class time. Professors spend 5-10 minutes per session on
+                            attendance, reducing teaching time.
+                        </div>
+                    </div>
+                    <div class="proposal-card">
+                        <div class="proposal-card-icon">❌</div>
+                        <div class="proposal-card-title">Human Error</div>
+                        <div class="proposal-card-desc">
+                            Paper-based systems are prone to mistakes, lost records, and illegible handwriting. Errors
+                            can
+                            affect student grades and institutional reporting.
+                        </div>
+                    </div>
+                    <div class="proposal-card">
+                        <div class="proposal-card-icon">📊</div>
+                        <div class="proposal-card-title">Limited Analytics</div>
+                        <div class="proposal-card-desc">
+                            No real-time insights into attendance patterns, trends, or anomalies. Decision-making lacks
+                            data-driven support.
+                        </div>
+                    </div>
+                    <div class="proposal-card">
+                        <div class="proposal-card-icon">🔒</div>
+                        <div class="proposal-card-title">Security Concerns</div>
+                        <div class="proposal-card-desc">
+                            Traditional methods are vulnerable to proxy attendance and fraud. No reliable way to verify
+                            student identity.
+                        </div>
+                    </div>
+                    <div class="proposal-card">
+                        <div class="proposal-card-icon">💾</div>
+                        <div class="proposal-card-title">Data Management</div>
+                        <div class="proposal-card-desc">
+                            Scattered records across multiple systems make it difficult to generate reports, track
+                            trends, or
+                            maintain compliance.
+                        </div>
+                    </div>
+                    <div class="proposal-card">
+                        <div class="proposal-card-icon">💰</div>
+                        <div class="proposal-card-title">High Costs</div>
+                        <div class="proposal-card-desc">
+                            Administrative overhead, paper costs, and manual processing create unnecessary expenses that
+                            could be redirected to education.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================
+       SOLUTION SECTION
+    ======================== -->
+            <section class="section" id="solution" aria-label="Solution">
+                <div class="section-header">
+                    <div class="section-tag">Our Solution</div>
+                    <h2 class="section-title">Why Choose <span>NEXERA AI</span></h2>
+                    <p class="section-desc">NEXERA AI combines cutting-edge NFC hardware with intelligent cloud software
+                        to
+                        deliver a seamless, zero-friction attendance experience.</p>
+                </div>
+                <div class="proposal-grid">
+                    <div class="proposal-card">
+                        <div class="proposal-card-icon">⚡</div>
+                        <div class="proposal-card-title">Lightning-Fast Scanning</div>
+                        <div class="proposal-card-desc">
+                            Students tap their NFC cards in under 0.3 seconds. Attendance is recorded instantly and
+                            synchronized to the cloud in real-time.
+                            <ul>
+                                <li>99.8% accuracy rate</li>
+                                <li>Zero manual entry required</li>
+                                <li>Works offline, syncs when online</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="proposal-card">
+                        <div class="proposal-card-icon">🧠</div>
+                        <div class="proposal-card-title">AI-Powered Intelligence</div>
+                        <div class="proposal-card-desc">
+                            Advanced anomaly detection identifies duplicate scans, irregular patterns, and suspicious
+                            behavior automatically.
+                            <ul>
+                                <li>Pattern recognition</li>
+                                <li>Fraud detection</li>
+                                <li>Predictive analytics</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="proposal-card">
+                        <div class="proposal-card-icon">📱</div>
+                        <div class="proposal-card-title">Cloud Dashboard</div>
+                        <div class="proposal-card-desc">
+                            Beautiful, intuitive dashboard with real-time analytics, student management, and
+                            comprehensive
+                            reporting tools.
+                            <ul>
+                                <li>Live scan feed</li>
+                                <li>Interactive charts</li>
+                                <li>CSV export</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="proposal-card">
+                        <div class="proposal-card-icon">🎙️</div>
+                        <div class="proposal-card-title">Voice Assistant</div>
+                        <div class="proposal-card-desc">
+                            Natural language interface powered by large language models. Ask questions, request reports,
+                            and
+                            get instant answers.
+                            <ul>
+                                <li>Voice commands</li>
+                                <li>Chat interface</li>
+                                <li>Multi-language support</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="proposal-card">
+                        <div class="proposal-card-icon">🔐</div>
+                        <div class="proposal-card-title">Enterprise Security</div>
+                        <div class="proposal-card-desc">
+                            Role-based access control, encrypted data transmission, and secure authentication keep your
+                            data
+                            protected.
+                            <ul>
+                                <li>End-to-end encryption</li>
+                                <li>Role-based permissions</li>
+                                <li>Audit logs</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="proposal-card">
+                        <div class="proposal-card-icon">📈</div>
+                        <div class="proposal-card-title">Advanced Analytics</div>
+                        <div class="proposal-card-desc">
+                            Comprehensive insights into attendance trends, student performance, and institutional
+                            patterns.
+                            <ul>
+                                <li>Per-subject breakdowns</li>
+                                <li>Department-level reports</li>
+                                <li>Custom dashboards</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value">99.8%</div>
+                        <div class="stat-label">Accuracy Rate</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">&lt;0.3s</div>
+                        <div class="stat-label">Scan Speed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">50K+</div>
+                        <div class="stat-label">Daily Scans</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">100%</div>
+                        <div class="stat-label">Cloud Sync</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================
+       TIMELINE SECTION
+    ======================== -->
+            <section class="section" id="timeline" aria-label="Implementation Timeline">
+                <div class="section-header">
+                    <div class="section-tag">Implementation</div>
+                    <h2 class="section-title">Implementation <span>Timeline</span></h2>
+                    <p class="section-desc">A structured, phased approach to ensure smooth deployment and minimal
+                        disruption.</p>
+                </div>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-number">1</div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Discovery & Planning (Week 1-2)</div>
+                            <div class="timeline-desc">
+                                Initial consultation, requirements gathering, infrastructure assessment, and custom
+                                solution
+                                design tailored to your institution's needs.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-number">2</div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Hardware Setup (Week 3-4)</div>
+                            <div class="timeline-desc">
+                                NFC reader installation, network configuration, NFC card distribution to students, and
+                                system
+                                integration testing.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-number">3</div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Software Deployment (Week 5-6)</div>
+                            <div class="timeline-desc">
+                                Cloud dashboard setup, user account creation, role configuration, and data migration
+                                from
+                                existing systems.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-number">4</div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Training & Support (Week 7-8)</div>
+                            <div class="timeline-desc">
+                                Comprehensive training sessions for administrators, professors, and staff.
+                                Documentation,
+                                video tutorials, and ongoing support channels.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-number">5</div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Go-Live & Optimization (Week 9+)</div>
+                            <div class="timeline-desc">
+                                Full system activation, monitoring, performance optimization, and continuous improvement
+                                based
+                                on feedback and usage patterns.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================
+       INVESTMENT SECTION
+    ======================== -->
+            <section class="section" id="investment" aria-label="Investment">
+                <div class="section-header">
+                    <div class="section-tag">Investment</div>
+                    <h2 class="section-title">Pricing & <span>Packages</span></h2>
+                    <p class="section-desc">Flexible pricing options designed to fit institutions of all sizes. Start
+                        small,
+                        scale as you grow.</p>
+                </div>
+                <div class="proposal-grid">
+                    <div class="proposal-card">
+                        <div class="proposal-card-icon">🎓</div>
+                        <div class="proposal-card-title">Starter Package</div>
+                        <div class="proposal-card-desc">
+                            <strong style="color: var(--brand); font-size: 1.8rem;">$0/month</strong>
+                            <p style="margin-top: 1rem;">Perfect for small departments or pilot programs.</p>
+                            <ul>
+                                <li>Up to 50 students</li>
+                                <li>1 admin account</li>
+                                <li>NFC scanning & dashboard</li>
+                                <li>CSV export</li>
+                                <li>Student portal</li>
+                                <li>Email support</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="proposal-card"
+                        style="border-color: var(--border-brand); background: linear-gradient(145deg, rgba(200, 241, 53, .06) 0%, rgba(255, 255, 255, .03) 100%);">
+                        <div class="proposal-card-icon">⭐</div>
+                        <div class="proposal-card-title">Professional Package</div>
+                        <div class="proposal-card-desc">
+                            <strong style="color: var(--brand); font-size: 1.8rem;">$29/month</strong>
+                            <p style="margin-top: 1rem;">Most popular choice for medium to large institutions.</p>
+                            <ul>
+                                <li>Unlimited students</li>
+                                <li>Multiple admin accounts</li>
+                                <li>NEXERA AI Chat + Voice</li>
+                                <li>Advanced analytics & reports</li>
+                                <li>Priority support</li>
+                                <li>API access</li>
+                                <li>Custom integrations</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="proposal-card">
+                        <div class="proposal-card-icon">🏢</div>
+                        <div class="proposal-card-title">Enterprise Package</div>
+                        <div class="proposal-card-desc">
+                            <strong style="color: var(--brand); font-size: 1.8rem;">Custom</strong>
+                            <p style="margin-top: 1rem;">Tailored solutions for large institutions with specific needs.
+                            </p>
+                            <ul>
+                                <li>On-premise deployment</li>
+                                <li>Custom integrations</li>
+                                <li>Dedicated account manager</li>
+                                <li>SLA & uptime guarantee</li>
+                                <li>White-label option</li>
+                                <li>24/7 support</li>
+                                <li>Custom training programs</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================
+       CTA SECTION
+     ======================== -->
+            <section class="section" id="next-steps" aria-label="Next Steps">
+                <div class="cta-section">
+                    <div class="section-header" style="margin-bottom: 0;">
+                        <h2 class="section-title">Ready to <span>Transform</span> Your Institution?</h2>
+                        <p class="section-desc">Let's discuss how NEXERA AI can revolutionize your attendance management
+                            system.</p>
+                    </div>
+                    <div class="cta-buttons">
+                        <a href="{{ url_for('admin.register') }}" class="btn-primary">Get Started Now</a>
+                        <a href="{{ url_for('admin.index') }}#contact" class="btn-secondary">Schedule a Demo</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================
+       CONTACT SECTION (copied from landing)
+    ======================== -->
+            <section class="section" id="contact" aria-label="Contact">
+                <div class="section-header">
+                    <div class="section-tag">Contact</div>
+                    <h2 class="section-title">Get in <span>Touch</span></h2>
+                    <p class="section-desc">Have questions, feedback, or want to explore a custom deployment? We'd love
+                        to
+                        hear from you.</p>
+                </div>
+                <div class="contact-grid">
+                    <div class="contact-cards-wrapper">
+                        <!-- Omar Askar Contact Card -->
+                        <div class="contact-info">
+                            <div class="contact-item">
+                                <div class="contact-item-icon">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                        <circle cx="12" cy="7" r="4" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="contact-item-label">Co-founder</div>
+                                    <div class="contact-item-value"><a
+                                            href="https://www.linkedin.com/in/omar-askar-840263389/" target="_blank"
+                                            rel="noopener">Omar Askar</a></div>
+                                </div>
+                            </div>
+                            <div class="contact-item">
+                                <div class="contact-item-icon">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <path
+                                            d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                                        <polyline points="22,6 12,13 2,6" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="contact-item-label">Email</div>
+                                    <div class="contact-item-value"><a
+                                            href="mailto:osamy5599@gmail.com">osamy5599@gmail.com</a></div>
+                                </div>
+                            </div>
+                            <div class="contact-item">
+                                <div class="contact-item-icon">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2">
+                                        <path
+                                            d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+                                        <rect x="2" y="9" width="4" height="12" />
+                                        <circle cx="4" cy="4" r="2" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="contact-item-label">LinkedIn</div>
+                                    <div class="contact-item-value"><a
+                                            href="https://www.linkedin.com/in/omar-askar-840263389/" target="_blank"
+                                            rel="noopener">linkedin.com/in/omar-askar-840263389</a></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="contact-form">
+                        <div class="cf-field">
+                            <label for="cf-name">Your Name</label>
+                            <input type="text" id="cf-name" placeholder="Enter your name" />
+                        </div>
+                        <div class="cf-field">
+                            <label for="cf-email">Email Address</label>
+                            <input type="email" id="cf-email" placeholder="you@example.com" />
+                        </div>
+                        <div class="cf-field">
+                            <label for="cf-msg">Message</label>
+                            <textarea id="cf-msg" rows="5"
+                                placeholder="Tell us about your institution or ask a question…"></textarea>
+                        </div>
+                        <button class="cf-submit" onclick="sendContactForm(event)">Send Message</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================
+           FOOTER
+        ======================== -->
+            <footer class="site-footer" aria-label="Site footer">
+                <a href="{{ url_for('admin.index') }}" class="footer-brand" aria-label="NEXERA AI home">
+                    <img src="{{ url_for('static', filename='images/nexera_icon.png') }}" alt="NEXERA AI" />
+                    <span class="footer-brand-name">NEXERA AI</span>
+                </a>
+                <div class="footer-copy">
+                    &copy; 2026 <a href="https://www.linkedin.com/in/omar-askar-840263389/" target="_blank" rel="noopener">Omar Askar</a>. All rights reserved.
+                </div>
+                <ul class="footer-links" role="list">
+                    <li><a href="{{ url_for('admin.index') }}">Home</a></li>
+                    <li><a href="#overview">Overview</a></li>
+                    <li><a href="#solution">Solution</a></li>
+                    <li><a href="{{ url_for('admin.login') }}">Sign In</a></li>
+                </ul>
+            </footer>
+    </div>
+
+    <script>
+        // ─── Navbar scroll effect ───────────────────────
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 20);
+        }, { passive: true });
+
+        // ─── Floating particles ─────────────────────────
+        const container = document.getElementById('particles');
+        const PARTICLE_COUNT = 40;
+
+        function createParticle() {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const x = Math.random() * 100;
+            const delay = Math.random() * 12;
+            const duration = 8 + Math.random() * 10;
+            const size = 1 + Math.random() * 3;
+            p.style.cssText = `
+        left: ${x}%;
+        bottom: ${Math.random() * 30}%;
+        width: ${size}px;
+        height: ${size}px;
+        animation-duration: ${duration}s;
+        animation-delay: ${delay}s;
+        opacity: 0;
+      `;
+            return p;
+        }
+
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+            container.appendChild(createParticle());
+        }
+
+        // ─── Smooth scroll for anchor links ────────────
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // ─── Contact form — POST to DB via /api/contact ─
+        async function sendContactForm(e) {
+            e.preventDefault();
+            const name = document.getElementById('cf-name').value.trim();
+            const email = document.getElementById('cf-email').value.trim();
+            const message = document.getElementById('cf-msg').value.trim();
+            if (!name || !email || !message) {
+                showCfStatus('Please fill in all fields.', false);
+                return;
+            }
+            const btn = document.querySelector('.cf-submit');
+            btn.disabled = true;
+            btn.textContent = 'Sending…';
+            try {
+                const res = await fetch('/api/contact', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, message }),
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showCfStatus('✓ Message sent! We\'ll be in touch.', true);
+                    document.getElementById('cf-name').value = '';
+                    document.getElementById('cf-email').value = '';
+                    document.getElementById('cf-msg').value = '';
+                } else {
+                    showCfStatus(data.message || 'Something went wrong.', false);
+                }
+            } catch (err) {
+                showCfStatus('Network error — please try again.', false);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Send Message';
+            }
+        }
+
+        function showCfStatus(text, ok) {
+            let el = document.getElementById('cf-status');
+            if (!el) {
+                el = document.createElement('p');
+                el.id = 'cf-status';
+                el.style.cssText = 'margin-top:.75rem; font-size:13px; font-weight:600; border-radius:8px; padding:10px 14px;';
+                document.querySelector('.cf-submit').insertAdjacentElement('afterend', el);
+            }
+            el.textContent = text;
+            el.style.color = ok ? '#c8f135' : '#ff8080';
+            el.style.background = ok ? 'rgba(200,241,53,.08)' : 'rgba(255,92,92,.1)';
+            el.style.border = ok ? '1px solid rgba(200,241,53,.25)' : '1px solid rgba(255,92,92,.25)';
+        }
+    </script>
+
+</body>
+
+</html>

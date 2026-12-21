@@ -1,0 +1,844 @@
+{% extends "base.html" %}
+{% block title %}Professor Dashboard{% endblock %}
+{% block page_title %}<i class="bi bi-speedometer2 me-2"></i>Professor Dashboard{% endblock %}
+
+{% block head_extra %}
+<style>
+    :root {
+        --brand: #c8f135;
+        --brand-glow: rgba(200, 241, 53, 0.3);
+        --brand-soft: rgba(200, 241, 53, 0.10);
+        --brand-dim: rgba(200, 241, 53, 0.05);
+    }
+
+    /* Enhanced Stat Cards - Ultra Compact */
+    .stat-card {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 0.65rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: visible;
+        backdrop-filter: blur(10px);
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, var(--brand) 0%, transparent 100%);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--brand);
+        box-shadow: 0 6px 20px rgba(200, 241, 53, 0.15);
+    }
+
+    .stat-card:hover::before {
+        opacity: 1;
+    }
+
+    .stat-icon {
+        width: 26px;
+        height: 26px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        margin-bottom: 0.35rem;
+        background: linear-gradient(135deg, var(--brand-dim) 0%, rgba(200, 241, 53, 0.15) 100%);
+        border: 1.5px solid var(--brand);
+        color: var(--brand);
+        flex-shrink: 0;
+    }
+
+    .stat-value {
+        font-size: 1rem;
+        font-weight: 800;
+        color: var(--brand);
+        line-height: 1;
+        margin-bottom: 0.08rem;
+        font-family: 'Inter', sans-serif;
+        white-space: nowrap;
+        overflow: visible;
+        word-break: keep-all;
+    }
+
+    .stat-label {
+        font-size: 0.58rem;
+        color: rgba(255, 255, 255, 0.6);
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.01em;
+        line-height: 1;
+        white-space: nowrap;
+        overflow: visible;
+        word-break: keep-all;
+        margin-bottom: 0.05rem;
+    }
+
+    .stat-change {
+        font-size: 0.52rem;
+        margin-top: 0.15rem;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        white-space: nowrap;
+        overflow: visible;
+        line-height: 1;
+        max-width: 100%;
+    }
+
+    .stat-change i {
+        font-size: 0.58rem;
+        flex-shrink: 0;
+    }
+
+    .stat-change span {
+        overflow: visible;
+        white-space: nowrap;
+        word-break: keep-all;
+    }
+
+    .stat-change.positive {
+        color: #4ade80;
+    }
+
+    /* Insight Cards - Ultra Compact */
+    .insight-card {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.02) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 0.75rem;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+    }
+
+    .insight-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--brand);
+        box-shadow: 0 6px 20px rgba(200, 241, 53, 0.1);
+    }
+
+    .insight-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.6rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .insight-title {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--brand);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .top-student-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.4rem;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 6px;
+        margin-bottom: 0.3rem;
+        transition: all 0.2s ease;
+    }
+
+    .top-student-item:hover {
+        background: rgba(200, 241, 53, 0.1);
+        transform: translateX(4px);
+    }
+
+    .top-student-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .student-rank {
+        width: 20px;
+        height: 20px;
+        border-radius: 5px;
+        background: linear-gradient(135deg, var(--brand-dim) 0%, rgba(200, 241, 53, 0.15) 100%);
+        border: 1px solid var(--brand);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.65rem;
+        font-weight: 700;
+        color: var(--brand);
+        flex-shrink: 0;
+    }
+
+    .student-info {
+        flex: 1;
+        margin-left: 0.4rem;
+    }
+
+    .student-name {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.9);
+        margin-bottom: 1px;
+    }
+
+    .student-meta {
+        font-size: 0.65rem;
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    .student-count {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--brand);
+        padding: 2px 6px;
+        background: rgba(200, 241, 53, 0.1);
+        border-radius: 5px;
+        border: 1px solid var(--brand);
+    }
+
+    /* Chart containers - Smaller */
+    .chart-container {
+        position: relative;
+        height: 180px;
+        padding: 0.6rem;
+    }
+
+    .chart-container-small {
+        position: relative;
+        height: 150px;
+        padding: 0.6rem;
+    }
+
+    /* Activity items */
+    .activity-item {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.4rem;
+        border-radius: 6px;
+        margin-bottom: 0.3rem;
+        background: rgba(255, 255, 255, 0.03);
+        transition: all 0.2s ease;
+    }
+
+    .activity-item:hover {
+        background: rgba(200, 241, 53, 0.1);
+        transform: translateX(4px);
+    }
+
+    .activity-icon {
+        width: 24px;
+        height: 24px;
+        border-radius: 5px;
+        background: linear-gradient(135deg, var(--brand-dim) 0%, rgba(200, 241, 53, 0.15) 100%);
+        border: 1px solid var(--brand);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--brand);
+        font-size: 12px;
+        flex-shrink: 0;
+    }
+
+    .activity-content {
+        flex: 1;
+    }
+
+    .activity-text {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.9);
+        margin-bottom: 1px;
+    }
+
+    .activity-time {
+        font-size: 0.65rem;
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    /* Grid improvements - Smaller */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+        gap: 0.6rem;
+        margin-bottom: 0.75rem;
+    }
+
+    /* Ensure stat cards content fits */
+    .stat-card {
+        min-height: fit-content;
+        display: flex;
+        flex-direction: column;
+        overflow: visible;
+    }
+
+    /* Welcome banner - Smaller */
+    .welcome-banner {
+        background: linear-gradient(135deg, rgba(200, 241, 53, 0.1) 0%, rgba(200, 241, 53, 0.05) 100%);
+        border: 1px solid rgba(200, 241, 53, 0.2);
+        border-radius: 10px;
+        padding: 0.75rem 1rem;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .welcome-content h5 {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--brand);
+        margin-bottom: 0.2rem;
+    }
+
+    .welcome-content p {
+        font-size: 0.75rem;
+        color: rgba(255, 255, 255, 0.7);
+        margin: 0;
+    }
+
+    .subject-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3rem;
+        margin-top: 0.4rem;
+    }
+
+    .subject-badge-small {
+        display: inline-block;
+        padding: 2px 6px;
+        background: rgba(200, 241, 53, 0.15);
+        border: 1px solid rgba(200, 241, 53, 0.3);
+        border-radius: 5px;
+        font-size: 0.65rem;
+        color: var(--brand);
+        font-weight: 500;
+    }
+
+    /* Active session banner - Smaller */
+    .active-session-banner {
+        background: linear-gradient(135deg, rgba(76, 222, 128, 0.15) 0%, rgba(76, 222, 128, 0.05) 100%);
+        border: 1px solid rgba(76, 222, 128, 0.3);
+        border-radius: 10px;
+        padding: 0.6rem 0.75rem;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .active-session-banner .session-info {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    .active-session-banner .session-info i {
+        color: #4ade80;
+        font-size: 1rem;
+    }
+
+    .active-session-banner .session-text {
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.9);
+    }
+
+    .active-session-banner .session-text strong {
+        color: #4ade80;
+    }
+
+    /* Compact table - Smaller */
+    .data-table {
+        font-size: 0.8rem;
+    }
+
+    .data-table th {
+        padding: 0.6rem 0.75rem;
+        font-size: 0.7rem;
+    }
+
+    .data-table td {
+        padding: 0.5rem 0.75rem;
+    }
+
+    .glass-card-header {
+        padding: 0.6rem 0.75rem;
+        font-size: 0.8rem;
+    }
+
+    .glass-card {
+        margin-bottom: 0.75rem;
+    }
+
+    .row.g-4 {
+        --bs-gutter-y: 0.75rem;
+        --bs-gutter-x: 0.75rem;
+    }
+
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ── Welcome Banner ──────────────────────────────────────────────────────── -->
+<div class="welcome-banner">
+    <div class="welcome-content">
+        <h5><i class="bi bi-person-badge-fill me-2"></i>Welcome, {{ professor.user.name }}!</h5>
+        <p>Assigned Subjects:</p>
+        <div class="subject-badges">
+            {% for subject in subjects %}
+            <span class="subject-badge-small">{{ subject }}</span>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- ── Active Session Banner ──────────────────────────────────────────────────────── -->
+{% if active_session %}
+<div class="active-session-banner">
+    <div class="session-info">
+        <i class="bi bi-broadcast-pin-fill"></i>
+        <div class="session-text">
+            <strong>Active Session:</strong> {{ active_session.full_name }}
+            <small class="ms-2" style="opacity: 0.7;">Started: {{ active_session.created_at.strftime('%d %b, %H:%M') }}</small>
+        </div>
+    </div>
+    <a href="{{ url_for('professor.sessions') }}" class="btn btn-sm" style="background: #4ade80; color: #000; font-size: 0.7rem; padding: 3px 10px;">
+        Manage
+    </a>
+</div>
+{% endif %}
+
+<!-- ── Enhanced Stat Cards ──────────────────────────────────────────────────────── -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+        <div class="stat-value" id="statStudents">{{ unique_students_count }}</div>
+        <div class="stat-label">My Students</div>
+        <div class="stat-change">
+            <i class="bi bi-check-circle"></i>
+            <span>Registered</span>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-calendar-check-fill"></i></div>
+        <div class="stat-value" id="statToday">{{ today_scans }}</div>
+        <div class="stat-label">Today's Scans</div>
+        <div class="stat-change positive">
+            <i class="bi bi-arrow-up"></i>
+            <span>{{ week_scans }} week</span>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-database-fill"></i></div>
+        <div class="stat-value" id="statTotal">{{ total_scans }}</div>
+        <div class="stat-label">Total Records</div>
+        <div class="stat-change">
+            <i class="bi bi-graph-up"></i>
+            <span>{{ month_scans }} month</span>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-broadcast-pin"></i></div>
+        <div class="stat-value">{{ active_sessions_count }}</div>
+        <div class="stat-label">Active Sessions</div>
+        <div class="stat-change">
+            <i class="bi bi-circle-fill" style="color: #4ade80; font-size: 8px;"></i>
+            <span>{{ total_sessions }} total</span>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-bar-chart-line"></i></div>
+        <div class="stat-value">{{ avg_attendance }}</div>
+        <div class="stat-label">Avg per Student</div>
+        <div class="stat-change">
+            <i class="bi bi-calculator"></i>
+            <span>Average</span>
+        </div>
+    </div>
+</div>
+
+<!-- ── Main Content Grid ─────────────────────────────────────────────────────── -->
+<div class="row g-4 mb-2">
+    <!-- Weekly Trend Chart -->
+    <div class="col-lg-7">
+        <div class="glass-card h-100">
+            <div class="glass-card-header">
+                <i class="bi bi-graph-up-arrow me-2"></i>Weekly Trend
+            </div>
+            <div class="chart-container">
+                <canvas id="chartWeeklyTrend"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Top Students -->
+    <div class="col-lg-5">
+        <div class="insight-card h-100">
+            <div class="insight-header">
+                <div class="insight-title">
+                    <i class="bi bi-trophy-fill"></i>
+                    Top Performers
+                </div>
+            </div>
+            <div>
+                {% if top_students %}
+                    {% for student in top_students[:5] %}
+                    <div class="top-student-item">
+                        <div class="student-rank">{{ loop.index }}</div>
+                        <div class="student-info">
+                            <div class="student-name">{{ student.name }}</div>
+                            <div class="student-meta">{{ student.academic_number }} • {{ student.department }}</div>
+                        </div>
+                        <div class="student-count">{{ student.attendance_count }}</div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-muted py-2">
+                        <i class="bi bi-inbox" style="font-size: 1.25rem;"></i>
+                        <p class="mt-1 mb-0" style="font-size: 0.75rem;">No data yet</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Charts Row ─────────────────────────────────────────────────────── -->
+<div class="row g-4 mb-2">
+    <div class="col-lg-7">
+        <div class="glass-card h-100">
+            <div class="glass-card-header">
+                <i class="bi bi-bar-chart-fill me-2"></i>By Subject
+                <span class="badge badge-info ms-2" style="font-size: 0.65rem; opacity: 0.8;">{{ subject_counts|length }} subjects</span>
+            </div>
+            <div class="chart-container" style="height: 200px;">
+                <canvas id="chartSubjects"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="glass-card h-100">
+            <div class="glass-card-header">
+                <i class="bi bi-pie-chart-fill me-2"></i>By Department
+            </div>
+            <div class="chart-container">
+                <canvas id="chartDepts"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Monthly Trend and Recent Activity ─────────────────────────────────────────────────────── -->
+<div class="row g-4 mb-2">
+    <div class="col-lg-6">
+        <div class="glass-card h-100">
+            <div class="glass-card-header">
+                <i class="bi bi-calendar-month me-2"></i>Monthly Trend
+            </div>
+            <div class="chart-container-small">
+                <canvas id="chartMonthlyTrend"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="insight-card h-100">
+            <div class="insight-header">
+                <div class="insight-title">
+                    <i class="bi bi-clock-history"></i>
+                    Recent Activity
+                </div>
+            </div>
+            <div style="max-height: 150px; overflow-y: auto;">
+                {% if recent %}
+                    {% for r in recent[:8] %}
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="bi bi-person-check-fill"></i>
+                        </div>
+                        <div class="activity-content">
+                            <div class="activity-text">
+                                <strong>{{ r.student.name }}</strong> → <strong>{{ r.subject }}</strong>
+                            </div>
+                            <div class="activity-time">{{ r.timestamp.strftime('%d %b, %I:%M %p') }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-muted py-2">
+                        <i class="bi bi-inbox" style="font-size: 1.25rem;"></i>
+                        <p class="mt-1 mb-0" style="font-size: 0.75rem;">No recent activity</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── My Students List ─────────────────────────────────────────────────────── -->
+<div class="glass-card mb-2">
+    <div class="glass-card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-people-fill me-2"></i>My Students ({{ unique_students_count }})</span>
+        <input type="text" id="studentSearch" class="form-control custom-input" style="max-width:200px; font-size: 0.75rem; padding: 3px 8px;"
+            placeholder="🔍 Search…" oninput="filterStudents()" />
+    </div>
+    <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+        <table class="data-table" id="studentsTable">
+            <thead style="position: sticky; top: 0; background: rgba(6, 6, 8, 0.95); z-index: 10;">
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Academic No.</th>
+                    <th>Department</th>
+                    <th>Attendance</th>
+                </tr>
+            </thead>
+            <tbody id="studentsBody">
+                {% for student in unique_students %}
+                {% set student_count = attendance_counts.get(student.id, 0) %}
+                <tr data-name="{{ student.name.lower() }}" data-acad="{{ student.academic_number }}">
+                    <td>{{ student.id }}</td>
+                    <td><strong>{{ student.name }}</strong></td>
+                    <td>{{ student.academic_number }}</td>
+                    <td><span class="dept-badge">{{ student.department }}</span></td>
+                    <td>
+                        <span class="badge badge-info">{{ student_count }} session{{ 's' if student_count != 1 else '' }}</span>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-2" style="font-size: 0.75rem;">No students have attended your subjects yet</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ── Live Attendance Feed ─────────────────────────────────────────────────────── -->
+<div class="glass-card">
+    <div class="glass-card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-activity me-2"></i>Live Feed</span>
+        <span class="badge-refresh" id="refreshBadge" style="font-size: 0.7rem;">Refreshing in <span id="countdown">5</span>s</span>
+    </div>
+    <div class="table-responsive" style="max-height: 250px; overflow-y: auto;">
+        <table class="data-table" id="liveTable">
+            <thead style="position: sticky; top: 0; background: rgba(6, 6, 8, 0.95); z-index: 10;">
+                <tr>
+                    <th>#</th>
+                    <th>Student</th>
+                    <th>Academic No.</th>
+                    <th>Department</th>
+                    <th>Subject</th>
+                    <th>Type</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody id="liveBody">
+                {% for r in recent[:15] %}
+                <tr>
+                    <td>{{ r.id }}</td>
+                    <td>{{ r.student.name }}</td>
+                    <td>{{ r.student.academic_number }}</td>
+                    <td><span class="dept-badge">{{ r.student.department }}</span></td>
+                    <td>{{ r.subject }}</td>
+                    <td>
+                        {% if r.session %}
+                        <span class="badge badge-{{ 'lecture' if r.session.session_type == 'Lecture' else 'section' }}">
+                            {{ r.session.session_type }}
+                        </span>
+                        {% else %}—{% endif %}
+                    </td>
+                    <td>{{ r.timestamp.strftime('%d %b, %H:%M') }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-2" style="font-size: 0.75rem;">No records yet</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // Pass professor's subjects to JavaScript
+    const PROFESSOR_SUBJECTS = {{ subjects|tojson }};
+    
+    // Chart data from backend
+    const subjectData = [
+        {% for subj in subject_counts %}
+        { label: "{{ subj[0] }}", count: {{ subj[1] }} }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+    
+    const deptData = [
+        {% for dept in dept_counts %}
+        { label: "{{ dept[0] }}", count: {{ dept[1] }} }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+    
+    // Wait for Chart.js and dashboard.js to load
+    window.addEventListener('DOMContentLoaded', function() {
+        setTimeout(function() {
+            if (typeof initCharts === 'function' && subjectData.length > 0) {
+                initCharts(subjectData, deptData);
+            }
+        }, 100);
+    });
+</script>
+<script>
+    // Weekly Trend Chart
+    const weeklyCtx = document.getElementById('chartWeeklyTrend');
+    if (weeklyCtx) {
+        const weeklyData = {{ weekly_trend | tojson }};
+        new Chart(weeklyCtx, {
+            type: 'line',
+            data: {
+                labels: weeklyData.map(d => d.date),
+                datasets: [{
+                    label: 'Attendance',
+                    data: weeklyData.map(d => d.count),
+                    borderColor: '#c8f135',
+                    backgroundColor: 'rgba(200, 241, 53, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    borderWidth: 2,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#c8f135',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 1.5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleColor: '#c8f135',
+                        bodyColor: '#fff',
+                        borderColor: '#c8f135',
+                        borderWidth: 1,
+                        titleFont: { size: 11 },
+                        bodyFont: { size: 11 },
+                        padding: 8
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                        ticks: { 
+                            color: 'rgba(255, 255, 255, 0.6)',
+                            font: { size: 10 }
+                        }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { 
+                            color: 'rgba(255, 255, 255, 0.6)',
+                            font: { size: 10 }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Monthly Trend Chart
+    const monthlyCtx = document.getElementById('chartMonthlyTrend');
+    if (monthlyCtx) {
+        const monthlyData = {{ monthly_trend | tojson }};
+        new Chart(monthlyCtx, {
+            type: 'bar',
+            data: {
+                labels: monthlyData.map(d => d.month),
+                datasets: [{
+                    label: 'Attendance',
+                    data: monthlyData.map(d => d.count),
+                    backgroundColor: 'rgba(200, 241, 53, 0.6)',
+                    borderColor: '#c8f135',
+                    borderWidth: 2,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleColor: '#c8f135',
+                        bodyColor: '#fff',
+                        borderColor: '#c8f135',
+                        borderWidth: 1,
+                        titleFont: { size: 11 },
+                        bodyFont: { size: 11 },
+                        padding: 8
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                        ticks: { 
+                            color: 'rgba(255, 255, 255, 0.6)',
+                            font: { size: 10 }
+                        }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { 
+                            color: 'rgba(255, 255, 255, 0.6)',
+                            font: { size: 10 }
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+<script src="{{ url_for('static', filename='js/professor_dashboard.js') }}"></script>
+<script>
+    // Student search filter function
+    function filterStudents() {
+        const query = document.getElementById("studentSearch").value.toLowerCase();
+        const rows = document.querySelectorAll("#studentsBody tr");
+
+        rows.forEach(row => {
+            const name = row.dataset.name || "";
+            const acad = row.dataset.acad || "";
+            const text = (name + " " + acad).toLowerCase();
+            row.style.display = text.includes(query) ? "" : "none";
+        });
+    }
+</script>
+{% endblock %}

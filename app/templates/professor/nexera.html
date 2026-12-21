@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}NEXERA AI{% endblock %}
+{% block page_title %}<i class="bi bi-cpu-fill me-2" style="color:var(--accent)"></i>NEXERA AI Assistant{% endblock %}
+
+{% block content %}
+<div class="nexera-layout">
+    <!-- Left Sidebar: Quick Prompts -->
+    <aside class="nexera-sidebar">
+        <div class="glass-card h-100">
+            <div class="glass-card-header">
+                <i class="bi bi-lightning-charge-fill me-1"></i>Quick Prompts
+            </div>
+            <div class="quick-prompts">
+                {% set prompts = [
+                "How many students attended my sessions today?",
+                "Show me attendance summary for my subjects",
+                "Which of my subjects has the most attendance?",
+                "List my active sessions",
+                "What's the attendance trend for my subjects?",
+                ] %}
+                {% for p in prompts %}
+                <button class="quick-btn" onclick="sendQuickPrompt(this.textContent.trim())">
+                    <i class="bi bi-arrow-right-short"></i>{{ p }}
+                </button>
+                {% endfor %}
+            </div>
+
+            <div class="nexera-status glass-card-header mt-3" style="border-top:1px solid var(--border)">
+                <i class="bi bi-circle-fill me-1" id="statusDot" style="color:var(--accent-green);font-size:8px"></i>
+                <span id="statusText">System online</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Right Main Area -->
+    <main class="nexera-main">
+        <div class="glass-card nexera-chat-card">
+            <!-- Chat header -->
+            <div class="glass-card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-chat-dots-fill me-2"></i>Chat with NEXERA</span>
+                <div class="d-flex gap-2 align-items-center">
+                    <!-- TTS mute/unmute toggle -->
+                    <button class="btn-clear" id="ttsToggleBtn" title="Toggle voice response">
+                        <i class="bi bi-volume-up-fill" id="ttsIcon"></i> Voice
+                    </button>
+                    <button class="btn-clear" id="clearBtn" title="Clear conversation">
+                        <i class="bi bi-trash3"></i> Clear
+                    </button>
+                </div>
+            </div>
+
+            <!-- Message window -->
+            <div class="chat-window" id="chatWindow">
+                <!-- Welcome message -->
+                <div class="msg msg-nexera">
+                    <div class="msg-avatar"><i class="bi bi-cpu-fill"></i></div>
+                    <div class="msg-bubble">
+                        <div class="msg-name">NEXERA AI</div>
+                        <div class="msg-text">
+                            Hello, Professor {{ professor.user.name }}. I'm <strong>NEXERA AI</strong> — your
+                            intelligent attendance assistant.<br><br>
+                            I can help you understand attendance data for your assigned subjects:
+                            <strong>{{ professor.get_subjects_list()|join(', ') }}</strong>.<br><br>
+                            Ask me about attendance trends, student participation, session statistics, or anything else
+                            about your subjects.
+                        </div>
+                        <div class="msg-time">System initialized</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input bar -->
+            <div class="chat-input-bar">
+                <textarea id="chatInput" class="chat-textarea" rows="1"
+                    placeholder="Ask NEXERA AI about attendance for your subjects…"
+                    onkeydown="handleKey(event)"></textarea>
+
+                <!-- Mic button (Wired to global base.html Voice Stream) -->
+                <button class="btn-mic" id="micBtn" title="Click to speak seamlessly">
+                    <i class="bi bi-mic-fill"></i>
+                </button>
+
+                <button class="btn-send" id="sendBtn" onclick="sendMessage()">
+                    <i class="bi bi-send-fill"></i>
+                </button>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/nexera.js') }}"></script>
+{% endblock %}

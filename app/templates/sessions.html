@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Sessions{% endblock %}
+{% block page_title %}<i class="bi bi-broadcast-pin me-2"></i>Session Management{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+    <!-- ══════════════════ LEFT: Start Session ══════════════════ -->
+    <div class="col-lg-5">
+        <div class="glass-card">
+            <div class="glass-card-header">
+                <i class="bi bi-plus-circle-fill me-1"></i>Start New Session
+            </div>
+            <div class="card-body-custom">
+
+                <!-- Active session banner -->
+                <div id="activeBanner" class="active-session-banner {% if not active_session %}d-none{% endif %}">
+                    <div class="active-pulse"></div>
+                    <div class="active-info">
+                        <span class="active-label">LIVE SESSION</span>
+                        <span class="active-name" id="activeSessionName">
+                            {% if active_session %}{{ active_session.full_name }}{% endif %}
+                        </span>
+                    </div>
+                    <button class="btn-end-session" id="endActiveBtn"
+                        data-id="{% if active_session %}{{ active_session.id }}{% endif %}"
+                        onclick="endSession(this.dataset.id)">
+                        <i class="bi bi-stop-circle-fill me-1"></i>End
+                    </button>
+                </div>
+
+                <form id="sessionForm" class="mt-3">
+                    <div class="mb-3">
+                        <label class="form-label-custom">Subject</label>
+                        <select id="sSubject" class="form-control custom-input" required>
+                            <option value="" disabled selected>Select subject…</option>
+                            {% for subj in subjects %}
+                            <option value="{{ subj }}">{{ subj }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label-custom">Session Type</label>
+                        <div class="session-type-group">
+                            {% for t in session_types %}
+                            <label class="session-type-option">
+                                <input type="radio" name="session_type" value="{{ t }}" {% if loop.first %}checked{%
+                                    endif %} />
+                                <span class="session-type-label">
+                                    <i class="bi bi-{% if t == 'Lecture' %}book{% else %}journal-code{% endif %}"></i>
+                                    {{ t }}
+                                </span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary-custom w-100" id="startBtn" {% if active_session
+                        %}disabled{% endif %}>
+                        <i class="bi bi-broadcast-pin me-1"></i>
+                        <span id="startBtnText">
+                            {% if active_session %}Session in Progress{% else %}Start Session{% endif %}
+                        </span>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Quick stats -->
+        <div class="row g-3 mt-2">
+            <div class="col-6">
+                <div class="stat-card stat-blue" style="animation-delay:.1s">
+                    <div class="stat-icon"><i class="bi bi-collection-fill"></i></div>
+                    <div>
+                        <div class="stat-label">Total Sessions</div>
+                        <div class="stat-value" id="totalSessionsCount">{{ sessions|length }}</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="stat-card stat-green" style="animation-delay:.2s">
+                    <div class="stat-icon"><i class="bi bi-activity"></i></div>
+                    <div>
+                        <div class="stat-label">Active Now</div>
+                        <div class="stat-value" id="activeCount">{{ 1 if active_session else 0 }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══════════════════ RIGHT: Sessions History ══════════════════ -->
+    <div class="col-lg-7">
+        <div class="glass-card">
+            <div class="glass-card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-clock-history me-1"></i>Session History</span>
+                <input type="text" class="search-sm" id="sessionSearch" placeholder="Search sessions…"
+                    oninput="filterSessions()" />
+            </div>
+            <div class="table-responsive-custom">
+                <table class="custom-table" id="sessionTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Subject</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Students</th>
+                            <th>Started</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sessionBody">
+                        {% for s in sessions %}
+                        <tr data-id="{{ s.id }}" data-subject="{{ s.subject|lower }}"
+                            data-type="{{ s.session_type|lower }}">
+                            <td>{{ s.id }}</td>
+                            <td class="fw-600">{{ s.subject }}</td>
+                            <td>
+                                <span
+                                    class="session-type-badge {{ 'badge-lecture' if s.session_type == 'Lecture' else 'badge-section' }}">
+                                    <i
+                                        class="bi bi-{% if s.session_type == 'Lecture' %}book{% else %}journal-code{% endif %} me-1"></i>
+                                    {{ s.session_type }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if s.status == 'active' %}
+                                <span class="status-live"><span class="live-dot-sm"></span>Active</span>
+                                {% else %}
+                                <span class="status-ended">Ended</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="scan-count-badge">{{ s.scan_count }}</span></td>
+                            <td class="text-muted-c">{{ s.created_at.strftime('%b %d, %H:%M') }}</td>
+                            <td>
+                                {% if s.status == 'active' %}
+                                <button class="btn-danger-sm" onclick="endSession({{ s.id }})" title="End session">
+                                    <i class="bi bi-stop-circle-fill"></i>
+                                </button>
+                                {% else %}
+                                <button class="btn-danger-sm" onclick="deleteSession({{ s.id }})"
+                                    title="Delete session">
+                                    <i class="bi bi-trash3-fill"></i>
+                                </button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr id="emptyRow">
+                            <td colspan="7" class="text-center text-muted py-4">No sessions yet</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/sessions.js') }}"></script>
+{% endblock %}
